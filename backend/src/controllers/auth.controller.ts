@@ -2,8 +2,7 @@ import { Request, Response } from "express";
 import { prisma } from "../index";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+import { JWT_SECRET } from "../middleware/auth.middleware";
 
 export const signup = async (req: Request, res: Response) => {
   try {
@@ -27,7 +26,11 @@ export const signup = async (req: Request, res: Response) => {
       },
     });
 
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign(
+      { id: user.id, userId: user.id, email: user.email, user_type: user.user_type },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     res.status(201).json({
       user: {
@@ -61,7 +64,11 @@ export const login = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Invalid credentials" });
     }
 
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign(
+      { id: user.id, userId: user.id, email: user.email, user_type: user.user_type },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     res.json({
       user: {

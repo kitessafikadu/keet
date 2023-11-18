@@ -1,16 +1,7 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../index';
 
-const prisma = new PrismaClient();
-
-interface AuthenticatedRequest extends Request {
-  user?: {
-    id: string;
-    // other fields if needed
-  };
-}
-
-export const toggleSavedProperty = async (req: AuthenticatedRequest, res: Response) => {
+export const toggleSavedProperty = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
     const { propertyId } = req.body;
@@ -58,7 +49,7 @@ export const toggleSavedProperty = async (req: AuthenticatedRequest, res: Respon
   }
 };
 
-export const getSavedProperties = async (req: AuthenticatedRequest, res: Response) => {
+export const getSavedProperties = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
 
@@ -92,7 +83,7 @@ export const getSavedProperties = async (req: AuthenticatedRequest, res: Respons
   }
 };
 
-export const checkSavedStatus = async (req: AuthenticatedRequest, res: Response) => {
+export const checkSavedStatus = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
     const { propertyId } = req.params;
