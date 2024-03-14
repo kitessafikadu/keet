@@ -53,7 +53,13 @@ export const getPropertyById = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "Property not found" });
     }
 
-    res.json(property);
+    // Increment view counter asynchronously
+    await prisma.property.update({
+      where: { id },
+      data: { views: { increment: 1 } },
+    });
+
+    res.json({ ...property, views: property.views + 1 });
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch property" });
   }
