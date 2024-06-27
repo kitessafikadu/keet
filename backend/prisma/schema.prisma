@@ -88,3 +88,21 @@ model SavedProperty {
 
   @@unique([user_id, property_id]) // Prevent duplicate saves by same user
 }
+
+model PlatformSettings {
+  id                     String   @id @default("default")
+  commission_rate        Float    @default(5)
+  min_listing_price      Float    @default(500000)
+  max_listing_price      Float    @default(100000000)
+  vr_tours_enabled       Boolean  @default(true)
+  messaging_enabled      Boolean  @default(true)
+  user_registration      Boolean  @default(true)
+  property_listing       Boolean  @default(true)
+  smtp_host              String?
+  smtp_port              Int?     @default(587)
+  sender_email           String?  @default("noreply@keet.et")
+  session_timeout_mins   Int      @default(30)
+  max_login_attempts     Int      @default(5)
+  lockout_duration_mins  Int      @default(15)
+  updated_at             DateTime @updatedAt
+}
