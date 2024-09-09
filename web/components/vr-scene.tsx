@@ -4,6 +4,17 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 
+interface XRSessionLike extends EventTarget {
+  end: () => Promise<void>
+}
+
+interface NavigatorWithXR extends Navigator {
+  xr?: {
+    isSessionSupported: (mode: string) => Promise<boolean>
+    requestSession: (mode: string, options?: Record<string, unknown>) => Promise<XRSessionLike>
+  }
+}
+
 interface VRSceneProps {
   propertyName?: string
   onClose?: () => void
@@ -14,7 +25,7 @@ export function VRScene({ propertyName = "Property Tour", onClose, isFullscreen 
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isVRSupported, setIsVRSupported] = useState(false)
-  const [vrSession, setVrSession] = useState<XRSession | null>(null)
+  const [vrSession, setVrSession] = useState<XRSessionLike | null>(null)
   const rotationRef = useRef({ x: 0, y: 0 })
   const mouseDownRef = useRef(false)
   const lastMouseRef = useRef({ x: 0, y: 0 })
@@ -23,10 +34,11 @@ export function VRScene({ propertyName = "Property Tour", onClose, isFullscreen 
 
   useEffect(() => {
     // Check WebXR support
-    if (navigator.xr) {
-      navigator.xr
+    const nav = navigator as NavigatorWithXR
+    if (nav.xr) {
+      nav.xr
         .isSessionSupported("immersive-vr")
-        .then((supported) => {
+        .then((supported: boolean) => {
           setIsVRSupported(supported)
         })
         .catch(() => setIsVRSupported(false))
@@ -317,10 +329,11 @@ export function VRScene({ propertyName = "Property Tour", onClose, isFullscreen 
   }, [])
 
   const handleVRClick = async () => {
-    if (!navigator.xr || !canvasRef.current) return
+    const nav = navigator as NavigatorWithXR
+    if (!nav.xr || !canvasRef.current) return
 
     try {
-      const session = await navigator.xr.requestSession("immersive-vr", {
+      const session = await nav.xr.requestSession("immersive-vr", {
         requiredFeatures: ["local-floor"],
         optionalFeatures: ["bounded-floor", "hand-tracking"],
       })

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { useLanguage } from "@/hooks/use-language"
 import { t } from "@/lib/i18n"
@@ -17,7 +17,7 @@ import type { PropertyType } from "@/lib/property-types"
 import { Footer } from "@/components/footer"
 import { Navbar } from "@/components/navbar"
 
-export default function BrowsePage() {
+function BrowseContent() {
   const { language } = useLanguage()
   const searchParams = useSearchParams()
 
@@ -32,20 +32,30 @@ export default function BrowsePage() {
   })
 
   // Fetch properties from backend
-  useMemo(async () => {
-    try {
-      setLoading(true)
-      const query = new URLSearchParams()
-      if (filters.location) query.append("location", filters.location)
-      if (filters.type) query.append("type", filters.type)
-      
-      const response = await fetch(`/properties?${query.toString()}`)
-      const data = await response.json()
-      setProperties(data)
-    } catch (error) {
-      console.error("Failed to fetch properties:", error)
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    let active = true
+    const fetchProperties = async () => {
+      try {
+        setLoading(true)
+        const query = new URLSearchParams()
+        if (filters.location) query.append("location", filters.location)
+        if (filters.type) query.append("type", filters.type)
+
+        const response = await fetch(`/api-backend/properties?${query.toString()}`)
+        if (!response.ok) throw new Error("Failed to fetch properties")
+        const data = await response.json()
+        if (active && Array.isArray(data)) {
+          setProperties(data)
+        }
+      } catch (error) {
+        console.error("Failed to fetch properties:", error)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    fetchProperties()
+    return () => {
+      active = false
     }
   }, [filters.location, filters.type])
 
@@ -233,5 +243,13 @@ export default function BrowsePage() {
 
       <Footer />
     </div>
+  )
+}
+
+export default function BrowsePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background p-8 text-center">Loading properties...</div>}>
+      <BrowseContent />
+    </Suspense>
   )
 }
