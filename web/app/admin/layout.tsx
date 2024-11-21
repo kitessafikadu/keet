@@ -13,7 +13,7 @@ import { useEffect } from "react"
 import { BarChart3, Users, Home, Settings, LogOut, Menu } from "lucide-react"
 import { useState } from "react"
 
-const ADMIN_USERS = ["admin@ethiopianre.et"] // Mock admin emails
+const ADMIN_USERS = ["admin@keet.et", "admin@ethiopianre.et"]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -25,7 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!user) {
       router.push("/auth/login")
-    } else if (!ADMIN_USERS.includes(user.email)) {
+    } else if ((user.user_type as string) !== "admin" && !ADMIN_USERS.includes(user.email.toLowerCase())) {
       router.push("/")
     } else {
       setIsAdmin(true)
@@ -55,7 +55,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex items-center justify-between p-4">
           <Link href="/admin" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-primary-foreground text-sm font-bold">
-              AM
+              KE
             </div>
           </Link>
           <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2">
@@ -74,7 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Logo */}
             <Link href="/admin" className="hidden md:flex items-center gap-2">
               <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold">
-                AM
+                KE
               </div>
               <span className="font-bold text-foreground">Admin Panel</span>
             </Link>

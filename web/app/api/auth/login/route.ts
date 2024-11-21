@@ -1,42 +1,20 @@
-import { type NextRequest, NextResponse } from "next/server";
-import type { LoginCredentials, User } from "@/lib/auth-types";
+import { type NextRequest, NextResponse } from "next/server"
 
-// Mock authentication - replace with Supabase when connected
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000"
+
 export async function POST(request: NextRequest) {
   try {
-    const credentials: LoginCredentials = await request.json();
+    const body = await request.json()
+    const response = await fetch(`${BACKEND_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
 
-    // Validate input
-    if (!credentials.email || !credentials.password) {
-      return NextResponse.json(
-        { error: "Email and password are required" },
-        { status: 400 }
-      );
-    }
-
-    // Mock user data - replace with real database query
-    const mockUser: User = {
-      id: "1",
-      email: credentials.email,
-      full_name: "John Doe",
-      phone: "+251911234567",
-      user_type: "buyer",
-      verified: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    // Mock token
-    const token = Buffer.from(`${credentials.email}:${Date.now()}`).toString(
-      "base64"
-    );
-
-    return NextResponse.json({
-      user: mockUser,
-      token,
-      message: "Login successful",
-    });
+    const data = await response.json()
+    return NextResponse.json(data, { status: response.status })
   } catch (error) {
-    return NextResponse.json({ error: "Login failed" }, { status: 500 });
+    console.error("Login proxy error:", error)
+    return NextResponse.json({ error: "Login failed" }, { status: 500 })
   }
 }

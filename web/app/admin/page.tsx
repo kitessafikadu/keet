@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   BarChart,
@@ -14,63 +15,83 @@ import {
   ResponsiveContainer,
 } from "recharts"
 import { TrendingUp, Users, Home, Eye, MessageSquare, DollarSign } from "lucide-react"
+import { useAuth } from "@/hooks/use-auth"
 
-// Mock analytics data
-const monthlyData = [
-  { month: "Jan", properties: 45, users: 120, revenue: 2400000 },
-  { month: "Feb", properties: 52, users: 145, revenue: 2800000 },
-  { month: "Mar", properties: 48, users: 165, revenue: 2500000 },
-  { month: "Apr", properties: 61, users: 198, revenue: 3200000 },
-  { month: "May", properties: 55, users: 210, revenue: 3100000 },
-  { month: "Jun", properties: 67, users: 245, revenue: 3800000 },
-]
-
-const propertyTypeData = [
-  { name: "Apartments", value: 35 },
-  { name: "Houses", value: 45 },
-  { name: "Villas", value: 28 },
-  { name: "Commercial", value: 15 },
-  { name: "Land", value: 20 },
-]
+interface AnalyticsData {
+  stats: {
+    totalUsers: number
+    activeProperties: number
+    totalViews: number
+    totalValue: number
+    totalMessages: number
+  }
+  monthlyData: Array<{ month: string; properties: number; users: number; revenue: number }>
+  propertyTypeData: Array<{ name: string; value: number }>
+}
 
 export default function AdminPage() {
+  const { token } = useAuth()
+  const [data, setData] = useState<AnalyticsData | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        setLoading(true)
+        const res = await fetch("/api-backend/admin/analytics", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        })
+        if (!res.ok) throw new Error("Failed to fetch analytics")
+        const json = await res.json()
+        setData(json)
+      } catch (error) {
+        console.error("Failed to fetch analytics:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchAnalytics()
+  }, [token])
+
   const stats = [
     {
       label: "Total Users",
-      value: "1,245",
+      value: data ? data.stats.totalUsers.toLocaleString() : "0",
       icon: Users,
-      change: "+12.5%",
       color: "text-blue-500",
     },
     {
       label: "Active Properties",
-      value: "342",
+      value: data ? data.stats.activeProperties.toLocaleString() : "0",
       icon: Home,
-      change: "+8.2%",
       color: "text-green-500",
     },
     {
       label: "Total Views",
-      value: "48,234",
+      value: data ? data.stats.totalViews.toLocaleString() : "0",
       icon: Eye,
-      change: "+23.1%",
       color: "text-purple-500",
     },
     {
-      label: "Revenue (ETB)",
-      value: "15.2M",
+      label: "Portfolio Value (ETB)",
+      value: data ? `${(data.stats.totalValue / 1000000).toFixed(1)}M` : "0M",
       icon: DollarSign,
-      change: "+5.4%",
       color: "text-amber-500",
     },
     {
       label: "Total Messages",
-      value: "12,543",
+      value: data ? data.stats.totalMessages.toLocaleString() : "0",
       icon: MessageSquare,
-      change: "+18.3%",
       color: "text-pink-500",
     },
   ]
+
+  const monthlyData = data?.monthlyData || []
+  const propertyTypeData = data?.propertyTypeData || []
+
+  if (loading) {
+    return <div className="p-8 text-muted-foreground">Loading analytics...</div>
+  }
 
   return (
     <div className="p-4 md:p-8">
@@ -89,7 +110,6 @@ export default function AdminPage() {
               <CardContent className="p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <Icon className={`w-8 h-8 ${stat.color}`} />
-                  <span className="text-xs text-green-600 font-semibold">{stat.change}</span>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">{stat.label}</p>
@@ -115,7 +135,7 @@ export default function AdminPage() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis stroke="var(--color-muted-foreground)" />
+                <XAxis dataKey="month" stroke="var(--color-muted-foreground)" />
                 <YAxis stroke="var(--color-muted-foreground)" />
                 <Tooltip contentStyle={{ backgroundColor: "var(--color-card)" }} />
                 <Legend />
@@ -139,13 +159,13 @@ export default function AdminPage() {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Revenue (ETB)</CardTitle>
+            <CardTitle>Monthly Listing Value (ETB)</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis stroke="var(--color-muted-foreground)" />
+                <XAxis dataKey="month" stroke="var(--color-muted-foreground)" />
                 <YAxis stroke="var(--color-muted-foreground)" />
                 <Tooltip contentStyle={{ backgroundColor: "var(--color-card)" }} />
                 <Bar dataKey="revenue" fill="var(--color-primary)" radius={[8, 8, 0, 0]} />
@@ -161,14 +181,18 @@ export default function AdminPage() {
           <CardTitle>Property Type Distribution</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {propertyTypeData.map((item) => (
-              <div key={item.name} className="text-center p-4 bg-card rounded-lg border border-border">
-                <p className="text-2xl font-bold text-primary">{item.value}</p>
-                <p className="text-sm text-muted-foreground mt-1">{item.name}</p>
-              </div>
-            ))}
-          </div>
+          {propertyTypeData.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No properties recorded yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              {propertyTypeData.map((item) => (
+                <div key={item.name} className="text-center p-4 bg-card rounded-lg border border-border">
+                  <p className="text-2xl font-bold text-primary">{item.value}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{item.name}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

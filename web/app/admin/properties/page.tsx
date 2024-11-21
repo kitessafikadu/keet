@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input"
 import { useState, useEffect } from "react"
 import { Trash2, Eye } from "lucide-react"
 import Link from "next/link"
+import { useAuth } from "@/hooks/use-auth"
 
 export default function PropertiesPage() {
+  const { token } = useAuth()
   const [properties, setProperties] = useState<any[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(true)
@@ -16,10 +18,12 @@ export default function PropertiesPage() {
   const fetchProperties = async () => {
     try {
       setLoading(true)
-      const res = await fetch('/properties')
+      const res = await fetch('/api-backend/admin/properties', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (!res.ok) throw new Error("Failed to fetch properties")
       const data = await res.json()
-      setProperties(data)
+      setProperties(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error("Admin properties fetch error:", error)
     } finally {
@@ -29,12 +33,15 @@ export default function PropertiesPage() {
 
   useEffect(() => {
     fetchProperties()
-  }, [])
+  }, [token])
 
   const deleteProperty = async (id: string) => {
     if (!confirm("Are you sure you want to delete this property?")) return
     try {
-      const res = await fetch(`/properties/${id}`, { method: 'DELETE' })
+      const res = await fetch(`/api-backend/properties/${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (res.ok) {
         setProperties(properties.filter((p) => p.id !== id))
       }
