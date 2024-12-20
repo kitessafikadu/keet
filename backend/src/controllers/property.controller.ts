@@ -3,7 +3,7 @@ import { prisma } from "../index";
 
 export const getAllProperties = async (req: Request, res: Response) => {
   try {
-    const { location, type, listing_type, seller_id } = req.query;
+    const { location, type, listing_type, seller_id, featured } = req.query;
     
     const properties = await prisma.property.findMany({
       where: {
@@ -11,6 +11,7 @@ export const getAllProperties = async (req: Request, res: Response) => {
           location ? { location: { contains: String(location), mode: 'insensitive' } } : {},
           type ? { property_type: String(type) } : {},
           listing_type ? { listing_type: String(listing_type) } : {},
+          featured === "true" ? { featured: true } : {},
           seller_id ? { seller_id: String(seller_id) } : { published: true }
         ]
       },

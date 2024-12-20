@@ -32,8 +32,13 @@ app.use((err: any, req: any, res: any, next: any) => {
 });
 
 // Basic health check
-app.get("/health", (req, res) => {
-  res.json({ status: "ok", service: "keet-backend" });
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", service: "keet-backend", database: "connected" });
+  } catch {
+    res.status(200).json({ status: "ok", service: "keet-backend", database: "disconnected" });
+  }
 });
 
 // Routes
