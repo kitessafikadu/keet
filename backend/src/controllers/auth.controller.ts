@@ -87,3 +87,40 @@ export const login = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Login failed" });
   }
 };
+
+export const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const { full_name, phone, bio, profile_photo_url } = req.body;
+    const data: Record<string, unknown> = {};
+    if (full_name !== undefined) data.full_name = String(full_name).trim();
+    if (phone !== undefined) data.phone = String(phone).trim();
+    if (bio !== undefined) data.bio = String(bio);
+    if (profile_photo_url !== undefined) data.profile_photo_url = String(profile_photo_url);
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        email: true,
+        full_name: true,
+        phone: true,
+        user_type: true,
+        bio: true,
+        profile_photo_url: true,
+        verified: true,
+        created_at: true,
+      },
+    });
+
+    res.json(updated);
+  } catch (error) {
+    console.error("Update profile error:", error);
+    res.status(500).json({ error: "Failed to update profile" });
+  }
+};

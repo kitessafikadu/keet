@@ -100,3 +100,24 @@ export const deleteConversation = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to delete conversation" });
   }
 };
+
+export const getUnreadCount = async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.query;
+    if (!userId) {
+      return res.status(400).json({ error: "User ID is required" });
+    }
+
+    const count = await prisma.message.count({
+      where: {
+        receiver_id: String(userId),
+        read: false,
+      },
+    });
+
+    res.json({ unreadCount: count });
+  } catch (error) {
+    console.error("Unread count error:", error);
+    res.status(500).json({ error: "Failed to fetch unread count" });
+  }
+};
