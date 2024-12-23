@@ -34,7 +34,7 @@ export const getAllProperties = async (req: Request, res: Response) => {
 
 export const getPropertyById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const property = await prisma.property.findUnique({
       where: { id },
       include: {
@@ -99,7 +99,7 @@ export const createProperty = async (req: Request, res: Response) => {
 };
 export const deleteProperty = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     await prisma.property.delete({ where: { id } });
     res.status(204).send();
   } catch (error) {
@@ -109,7 +109,7 @@ export const deleteProperty = async (req: Request, res: Response) => {
 
 export const updateProperty = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { 
       title, description, property_type, listing_type, 
       location, price_birr, bedrooms, bathrooms, area_sqm, 

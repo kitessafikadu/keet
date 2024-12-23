@@ -86,7 +86,7 @@ export const getSavedProperties = async (req: Request, res: Response) => {
 export const checkSavedStatus = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
-    const { propertyId } = req.params;
+    const propertyId = String(req.params.propertyId);
 
     if (!userId) {
         // If not logged in, just say not saved

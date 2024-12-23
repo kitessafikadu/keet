@@ -57,7 +57,7 @@ export const sendMessage = async (req: Request, res: Response) => {
 
 export const markAsRead = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const message = await prisma.message.update({
       where: { id },
@@ -72,7 +72,9 @@ export const markAsRead = async (req: Request, res: Response) => {
 
 export const deleteConversation = async (req: Request, res: Response) => {
   try {
-    const { userId1, userId2, propertyId } = req.params;
+    const userId1 = String(req.params.userId1);
+    const userId2 = String(req.params.userId2);
+    const propertyId = String(req.params.propertyId);
 
     // Delete all messages between these two users for this property
     // We need to match messages where (sender=userId1 AND receiver=userId2) OR (sender=userId2 AND receiver=userId1)

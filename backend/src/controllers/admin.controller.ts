@@ -103,7 +103,7 @@ export const getUsers = async (_req: Request, res: Response) => {
 
 export const updateUserVerification = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { verified } = req.body;
 
     const user = await prisma.user.update({
@@ -128,7 +128,7 @@ export const updateUserVerification = async (req: Request, res: Response) => {
 
 export const deleteUser = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     await prisma.$transaction([
       prisma.savedProperty.deleteMany({ where: { user_id: id } }),
       prisma.message.deleteMany({ where: { OR: [{ sender_id: id }, { receiver_id: id }] } }),
