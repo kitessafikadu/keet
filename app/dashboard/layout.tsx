@@ -1,0 +1,123 @@
+"use client";
+
+import type React from "react";
+
+import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
+import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { FileText, MessageSquare, LogOut, Menu } from "lucide-react";
+import { useState } from "react";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const { language } = useLanguage();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    if (!user) {
+      router.push("/auth/login");
+    }
+  }, [user, router]);
+
+  const handleLogout = () => {
+    logout();
+    router.push("/");
+  };
+
+  const menuItems = [
+    {
+      label: t("dashboard.my_listings", language),
+      href: "/dashboard",
+      icon: FileText,
+    },
+    {
+      label: t("messages.title", language),
+      href: "/dashboard/messages",
+      icon: MessageSquare,
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Mobile Header */}
+      <div className="md:hidden border-b border-border bg-card">
+        <div className="flex items-center justify-between p-4">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-primary-foreground text-sm font-bold">
+              RE
+            </div>
+          </Link>
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2">
+            <Menu className="w-6 h-6" />
+          </button>
+          <LanguageSwitcher />
+        </div>
+      </div>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <aside
+          className={`${
+            sidebarOpen ? "block" : "hidden"
+          } md:block w-64 border-r border-border bg-card min-h-screen`}
+        >
+          <div className="p-6 space-y-8">
+            {/* Logo */}
+            <Link href="/" className="hidden md:flex items-center gap-2">
+              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold">
+                K
+              </div>
+              <span className="font-bold text-foreground">Kanke</span>
+            </Link>
+
+            {/* Menu */}
+            <nav className="space-y-2">
+              {menuItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-primary/10 text-foreground hover:text-primary transition-colors"
+                >
+                  <item.icon className="w-5 h-5" />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+
+            {/* User Info */}
+            <div className="border-t border-border pt-6 space-y-4">
+              <div className="px-4 space-y-2">
+                <p className="text-sm text-muted-foreground">Logged in as:</p>
+                <p className="font-semibold text-foreground truncate">
+                  {user?.full_name}
+                </p>
+                <p className="text-xs text-muted-foreground">{user?.email}</p>
+              </div>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-2 bg-transparent"
+                onClick={handleLogout}
+              >
+                <LogOut className="w-4 h-4" />
+                {t("nav.logout", language)}
+              </Button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 min-h-screen">{children}</main>
+      </div>
+    </div>
+  );
+}
