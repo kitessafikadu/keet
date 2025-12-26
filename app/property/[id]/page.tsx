@@ -31,6 +31,7 @@ import {
 import Image from "next/image"
 import { VRScene } from "@/components/vr-scene"
 import { Footer } from "@/components/footer"
+import { Navbar } from "@/components/navbar"
 
 // Mock property data
 const MOCK_PROPERTY = {
@@ -100,24 +101,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="border-b border-border sticky top-0 z-40 bg-background/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/70 rounded-lg flex items-center justify-center text-primary-foreground font-bold shadow-lg">
-              K
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">Kanke</h1>
-          </Link>
-
-          <div className="flex items-center gap-6">
-            <Link href="/auth/login" className="text-foreground hover:text-primary transition-colors">
-              {t("nav.login", language)}
-            </Link>
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* VR Viewer Modal */}
       {showVR && (

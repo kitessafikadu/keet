@@ -16,6 +16,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "nav.rent": "Rent",
     "nav.buy": "Buy",
     "nav.sell": "Sell",
+    "nav.chat": "Chat",
+    "nav.profile": "Profile",
 
     // Home
     "home.title": "Find Your Dream Property in Ethiopia",
@@ -245,6 +247,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "nav.rent": "ቤት ኪራይ",
     "nav.buy": "ግዙ",
     "nav.sell": "ይሽጡ",
+    "nav.chat": "ውይይት",
+    "nav.profile": "ፕሮፋይል",
 
     // Home
     "home.title": "በኢትዮጵያ ውስጥ ህልምዎን ንብረት ያግኙ",
@@ -473,6 +477,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "nav.rent": "Kiraaya",
     "nav.buy": "Bitaa",
     "nav.sell": "Gurguri",
+    "nav.chat": "Chat",
+    "nav.profile": "Profile",
 
     // Home
     "home.title": "Manni Midhaa kan Kee Ethiyoophiyaa keessatti Barbaadi",

@@ -11,6 +11,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { Footer } from "@/components/footer"
+import { Navbar } from "@/components/navbar"
 
 // Mock rental property data
 const RENTAL_PROPERTIES: Record<string, any> = {
@@ -105,23 +106,7 @@ export default function RentalDetailPage({ params }: { params: { id: string } })
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/70 rounded-lg flex items-center justify-center text-primary-foreground font-bold shadow-lg">
-              K
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">Kanke</h1>
-          </Link>
-          <div className="flex items-center gap-6">
-            <Link href="/auth/login" className="text-foreground hover:text-primary transition-colors">
-              {t("nav.login", language)}
-            </Link>
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
