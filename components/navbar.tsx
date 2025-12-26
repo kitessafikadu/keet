@@ -11,6 +11,9 @@ export function Navbar() {
   const { language } = useLanguage()
   const { user, isAuthenticated, logout } = useAuth()
 
+  const profileHref = user ? `/profile/${user.user_type}` : "/auth/login"
+  const chatHref = user ? `/profile/${user.user_type}/chat` : "/auth/login"
+
   return (
     <nav className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
@@ -23,7 +26,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-6">
           <Link
-            href="/dashboard/messages"
+            href={chatHref}
             className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
           >
             <MessageSquare className="w-4 h-4" />
@@ -32,7 +35,7 @@ export function Navbar() {
           {isAuthenticated ? (
             <>
               <Link
-                href="/dashboard"
+                href={profileHref}
                 className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
               >
                 <User className="w-4 h-4" />

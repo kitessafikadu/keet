@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!user) {
       router.push("/auth/login")
     } else if (!ADMIN_USERS.includes(user.email)) {
-      router.push("/dashboard")
+      router.push("/")
     } else {
       setIsAdmin(true)
     }
