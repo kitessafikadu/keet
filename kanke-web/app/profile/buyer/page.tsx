@@ -1,0 +1,300 @@
+"use client";
+
+import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
+import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import Link from "next/link";
+import {
+  Heart,
+  Eye,
+  MessageSquare,
+  Calendar,
+  Bell,
+  Settings,
+  User,
+  MapPin,
+  Trash2,
+  ChevronRight,
+  Shield,
+  CheckCircle2,
+} from "lucide-react";
+
+export default function BuyerProfilePage() {
+  const { language } = useLanguage();
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState("saved");
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [smsNotifications, setSmsNotifications] = useState(false);
+  const [pushNotifications, setPushNotifications] = useState(true);
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Navbar />
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Please log in to view your profile</h1>
+          <Link href="/auth/login">
+            <Button>Login</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const savedProperties: any[] = [];
+  const recentlyViewed: any[] = [];
+  const scheduledViewings: any[] = [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Profile Header */}
+        <div className="mb-8">
+          <Card className="overflow-hidden">
+            <div className="h-32 bg-gradient-to-r from-primary/20 to-accent/20" />
+            <CardContent className="relative pt-0">
+              <div className="flex flex-col md:flex-row gap-6 -mt-16">
+                <Avatar className="w-32 h-32 border-4 border-background shadow-lg">
+                  <AvatarImage
+                    src={user.profile_photo_url || "/placeholder.svg"}
+                    alt={user.full_name}
+                  />
+                  <AvatarFallback className="text-3xl">
+                    {user.full_name.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 pt-4 md:pt-12">
+                  <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-2">
+                    <h1 className="text-2xl font-bold text-foreground ">
+                      {user.full_name}
+                    </h1>
+                    {user.verified && (
+                      <Badge className="w-fit gap-1 bg-green-500/10 text-green-600 border-green-500/20 mt-4">
+                        <CheckCircle2 className="w-3 h-3" />
+                        {t("profile.verified", language)}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground mb-2">{user.bio}</p>
+                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <User className="w-4 h-4" />
+                      {t("profile.buyer", language)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      {t("profile.member_since", language)}:{" "}
+                      {new Date(user.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex gap-2 pt-4 md:pt-8">
+                  <Button variant="outline" size="sm" onClick={() => setActiveTab("settings")}>
+                    <Settings className="w-4 h-4 mr-2" />
+                    {t("profile.settings", language)}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="p-2 bg-red-500/10 rounded-lg">
+                <Heart className="w-5 h-5 text-red-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">
+                  {savedProperties.length}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("profile.saved_properties", language)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="p-2 bg-blue-500/10 rounded-lg">
+                <Eye className="w-5 h-5 text-blue-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">
+                  {recentlyViewed.length}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("profile.viewed_properties", language)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="p-2 bg-green-500/10 rounded-lg">
+                <MessageSquare className="w-5 h-5 text-green-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">0</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("profile.inquiries_sent", language)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="p-2 bg-purple-500/10 rounded-lg">
+                <Calendar className="w-5 h-5 text-purple-500" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">
+                  {scheduledViewings.length}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("profile.scheduled_viewings", language)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="saved" className="gap-2">
+              <Heart className="w-4 h-4" />
+              {t("profile.saved_properties", language)}
+            </TabsTrigger>
+            <TabsTrigger value="viewings" className="gap-2">
+              <Calendar className="w-4 h-4" />
+              {t("profile.scheduled_viewings", language)}
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="gap-2">
+              <Settings className="w-4 h-4" />
+              {t("profile.settings", language)}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Saved Properties Tab */}
+          <TabsContent value="saved">
+            <div className="text-center py-12">
+              <Heart className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold mb-2">No saved properties yet</h3>
+              <p className="text-muted-foreground mb-6">Browse properties and heart them to see them here!</p>
+              <Link href="/browse">
+                <Button>Browse Properties</Button>
+              </Link>
+            </div>
+          </TabsContent>
+
+          {/* Scheduled Viewings Tab */}
+          <TabsContent value="viewings">
+            <div className="text-center py-12">
+              <Calendar className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold mb-2">No viewings scheduled</h3>
+              <p className="text-muted-foreground">Once you schedule a viewing with an agent, it will appear here.</p>
+            </div>
+          </TabsContent>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Account Settings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <User className="w-5 h-5" />
+                    {t("profile.account", language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>{t("profile.email", language)}</Label>
+                    <Input defaultValue={user.email} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("profile.phone", language)}</Label>
+                    <Input defaultValue={user.phone} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("profile.bio", language)}</Label>
+                    <Input defaultValue={user.bio || ""} />
+                  </div>
+                  <Button className="w-full">
+                    {t("profile.save_changes", language)}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Notifications */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Bell className="w-5 h-5" />
+                    {t("profile.notifications", language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Label>{t("profile.email_notifications", language)}</Label>
+                    <Switch
+                      checked={emailNotifications}
+                      onCheckedChange={setEmailNotifications}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label>{t("profile.sms_notifications", language)}</Label>
+                    <Switch
+                      checked={smsNotifications}
+                      onCheckedChange={setSmsNotifications}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label>{t("profile.push_notifications", language)}</Label>
+                    <Switch
+                      checked={pushNotifications}
+                      onCheckedChange={setPushNotifications}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Privacy */}
+              <Card className="lg:col-span-2 text-center py-8">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-center gap-2 text-destructive">
+                    <Shield className="w-5 h-5" />
+                    {t("profile.privacy", language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button variant="destructive">
+                    {t("profile.delete_account", language)}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

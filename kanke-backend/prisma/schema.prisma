@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  password          String
+  full_name         String
+  phone             String
+  user_type         String   // buyer, seller, agent
+  profile_photo_url String?
+  bio               String?
+  verified          Boolean  @default(false)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  properties        Property[]
+  sentMessages      Message[]  @relation("SentMessages")
+  receivedMessages  Message[]  @relation("ReceivedMessages")
+}
+
+model Property {
+  id                 String   @id @default(uuid())
+  seller_id          String
+  seller             User     @relation(fields: [seller_id], references: [id])
+  title              String
+  description        String
+  property_type      String   // apartment, house, commercial, land, villa
+  listing_type       String   // sale, rental
+  location           String
+  latitude           Float?
+  longitude          Float?
+  price_birr         Float
+  rental_period      String?  // monthly, yearly
+  furnished          Boolean?
+  utilities_included Boolean?
+  bedrooms           Int
+  bathrooms          Int
+  area_sqm           Float
+  year_built         Int
+  images             String[]
+  vr_tour_url        String?
+  vr_model_url       String?
+  featured           Boolean  @default(false)
+  published          Boolean  @default(false)
+  status             String   @default("active") // active, sold, rented
+  views              Int      @default(0)
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  messages           Message[]
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  sender_id   String
+  sender      User      @relation("SentMessages", fields: [sender_id], references: [id])
+  receiver_id String
+  receiver    User      @relation("ReceivedMessages", fields: [receiver_id], references: [id])
+  property_id String?
+  property    Property? @relation(fields: [property_id], references: [id])
+  content     String
+  read        Boolean   @default(false)
+  created_at  DateTime  @default(now())
+}
