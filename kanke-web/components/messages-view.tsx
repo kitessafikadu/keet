@@ -27,7 +27,7 @@ export function MessagesView() {
     if (!token) return
     try {
       setLoading(true)
-      const res = await fetch('/messages', {
+      const res = await fetch(`/api-backend/messages?userId=${user?.id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (!res.ok) throw new Error("Failed to fetch messages")
@@ -36,31 +36,31 @@ export function MessagesView() {
       // Group messages by property and other user
       const grouped: Record<string, Conversation> = {}
       allMessages.forEach((msg: any) => {
-        const otherUser = msg.senderId === user?.id ? msg.receiver : msg.sender
-        const convId = `${msg.propertyId}-${otherUser.id}`
+        const otherUser = msg.sender_id === user?.id ? msg.receiver : msg.sender
+        const convId = `${msg.property_id}-${otherUser.id}`
         
         if (!grouped[convId]) {
           grouped[convId] = {
             id: convId,
             user_id_1: user?.id || "",
             user_id_2: otherUser.id,
-            property_id: msg.propertyId,
-            updated_at: msg.createdAt,
+            property_id: msg.property_id,
+            updated_at: msg.created_at,
             other_user: {
               id: otherUser.id,
-              full_name: otherUser.fullName,
-              profile_photo_url: otherUser.profilePhotoUrl
+              full_name: otherUser.full_name,
+              profile_photo_url: otherUser.profile_photo_url
             },
             messages: []
           }
         }
         grouped[convId].messages?.push({
           id: msg.id,
-          sender_id: msg.senderId,
-          receiver_id: msg.receiverId,
+          sender_id: msg.sender_id,
+          receiver_id: msg.receiver_id,
           content: msg.content,
           read: msg.read,
-          created_at: msg.createdAt
+          created_at: msg.created_at
         })
       })
 
@@ -90,15 +90,16 @@ export function MessagesView() {
     if (!newMessage.trim() || !selectedConversation || !user || !token) return
 
     try {
-      const res = await fetch('/messages', {
+      const res = await fetch('/api-backend/messages', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          receiverId: selectedConversation.other_user?.id,
-          propertyId: selectedConversation.property_id,
+          sender_id: user.id,
+          receiver_id: selectedConversation.other_user?.id,
+          property_id: selectedConversation.property_id,
           content: newMessage
         })
       })
