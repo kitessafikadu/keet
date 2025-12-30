@@ -43,7 +43,8 @@ export const getPropertyById = async (req: Request, res: Response) => {
             id: true,
             full_name: true,
             phone: true,
-            profile_photo_url: true
+            profile_photo_url: true,
+            user_type: true
           }
         }
       }

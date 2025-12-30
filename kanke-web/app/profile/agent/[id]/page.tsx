@@ -148,6 +148,12 @@ export default function AgentProfilePage() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 pt-4 md:pt-8">
+                  <Link href="/property/add">
+                    <Button size="sm" className="w-full">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Property
+                    </Button>
+                  </Link>
                   <Button variant="outline" size="sm" onClick={() => setActiveTab("settings")}>
                     <Settings className="w-4 h-4 mr-2" />
                     {t("profile.settings", language)}

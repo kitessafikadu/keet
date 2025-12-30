@@ -10,6 +10,7 @@ import { VRTourButton } from "@/components/vr-tour-button"
 import { CheckoutPaymentUI } from "@/components/checkout-payment-ui"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   MapPin,
   Bed,
@@ -27,6 +28,7 @@ import {
   Linkedin,
   Send,
   Mail,
+  Phone,
 } from "lucide-react"
 import Image from "next/image"
 import { VRScene } from "@/components/vr-scene"
@@ -216,6 +218,35 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
 
           {/* Sidebar */}
           <div className="space-y-4">
+            {/* Owner Card */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">Property Owner</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Link 
+                  href={`/profile/${property.seller.user_type}/${property.seller.id}`}
+                  className="flex items-center gap-4 group"
+                >
+                  <Avatar className="w-12 h-12 border border-border group-hover:border-primary transition-colors">
+                    <AvatarImage src={property.seller.profile_photo_url || "/placeholder.svg"} />
+                    <AvatarFallback>{property.seller.full_name?.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                      {property.seller.full_name}
+                    </p>
+                    <p className="text-xs text-muted-foreground uppercase">{property.seller.user_type}</p>
+                  </div>
+                </Link>
+                <div className="mt-4 flex gap-2 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Phone className="w-3 h-3" /> {property.seller.phone}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Price Card */}
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="p-6 space-y-4">
@@ -263,10 +294,12 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
                 </div>
 
                 <div className="flex gap-2">
-                  <Button size="sm" className="flex-1 gap-1">
-                    <MessageSquare className="w-3 h-3" />
-                    Contact
-                  </Button>
+                  <Link href={`/profile/${property.seller.user_type}/${property.seller.id}/chat`} className="flex-1">
+                    <Button size="sm" className="w-full gap-1">
+                      <MessageSquare className="w-3 h-3" />
+                      Contact
+                    </Button>
+                  </Link>
                   <Button size="sm" onClick={() => setShowCheckout(!showCheckout)} className="flex-1">
                     Reserve
                   </Button>

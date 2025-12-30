@@ -121,10 +121,12 @@ export default function SellerProfilePage() {
                   </div>
                 </div>
                 <div className="flex gap-2 pt-4 md:pt-8">
-                  <Button size="sm">
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t("dashboard.add_property", language)}
-                  </Button>
+                  <Link href="/property/add">
+                    <Button size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      {t("dashboard.add_property", language)}
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </CardContent>
