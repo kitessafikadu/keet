@@ -40,7 +40,7 @@ export default function LoginPage() {
 
     try {
       // Call login API
-      const response = await fetch("/auth/login", {
+      const response = await fetch("/api-backend/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

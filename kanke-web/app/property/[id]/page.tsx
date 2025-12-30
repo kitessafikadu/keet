@@ -46,7 +46,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
     const fetchProperty = async () => {
       try {
         setLoading(true)
-        const response = await fetch(`/properties/${params.id}`)
+        const response = await fetch(`/api-backend/properties/${params.id}`)
         if (!response.ok) throw new Error("Property not found")
         const data = await response.json()
         setProperty(data)

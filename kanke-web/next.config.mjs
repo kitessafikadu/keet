@@ -9,15 +9,15 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/auth/:path*",
+        source: "/api-backend/auth/:path*",
         destination: "http://localhost:5000/auth/:path*",
       },
       {
-        source: "/properties/:path*",
+        source: "/api-backend/properties/:path*",
         destination: "http://localhost:5000/properties/:path*",
       },
       {
-        source: "/messages/:path*",
+        source: "/api-backend/messages/:path*",
         destination: "http://localhost:5000/messages/:path*",
       },
     ]

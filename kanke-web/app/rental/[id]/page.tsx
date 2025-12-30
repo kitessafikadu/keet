@@ -24,7 +24,7 @@ export default function RentalDetailPage({ params }: { params: { id: string } })
     const fetchRental = async () => {
       try {
         setLoading(true)
-        const response = await fetch(`/properties/${params.id}`)
+        const response = await fetch(`/api-backend/properties/${params.id}`)
         if (!response.ok) throw new Error("Rental not found")
         const data = await response.json()
         setRental(data)

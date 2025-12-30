@@ -1,6 +1,7 @@
-# Kanke - find what's yours!
-
-Ethiopian real estate marketplace with immersive 360°/VR tours, multilingual UI, and pricing in ETB. Built on Next.js 16 with Tailwind CSS, shadcn/Radix UI, and Vercel analytics.
+# Kanke 
+> *find what's yours!*
+  
+Ethiopian real estate marketplace with immersive 360°/VR tours, multilingual UI, and pricing in ETB. Built on Next.js 16 with Tailwind CSS, shadcn/Radix UI, and Vercel analytics.  
 
 ## Features
 

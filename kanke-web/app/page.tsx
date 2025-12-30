@@ -30,8 +30,8 @@ export default function HomePage() {
       try {
         setLoading(true)
         const [propsRes, rentalsRes] = await Promise.all([
-          fetch('/properties?listing_type=sale'),
-          fetch('/properties?listing_type=rental')
+          fetch('/api-backend/properties?listing_type=sale'),
+          fetch('/api-backend/properties?listing_type=rental')
         ])
         
         const [propsData, rentalsData] = await Promise.all([
