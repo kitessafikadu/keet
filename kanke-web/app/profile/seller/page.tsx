@@ -47,7 +47,11 @@ export default function SellerProfilePage() {
       try {
         setLoading(true);
         // Fetch properties owned by this seller
-        const res = await fetch(`/properties?seller_id=${user.id}`);
+        const res = await fetch(`/api-backend/properties?seller_id=${user.id}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        });
         if (!res.ok) throw new Error("Failed to fetch properties");
         const data = await res.json();
         setProperties(data);
