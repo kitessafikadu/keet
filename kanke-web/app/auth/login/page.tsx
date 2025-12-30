@@ -53,7 +53,7 @@ export default function LoginPage() {
       const data = await response.json()
       setUser(data.user)
       setToken(data.token)
-      router.push("/dashboard")
+      router.push("/")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed")
     } finally {

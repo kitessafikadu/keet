@@ -60,7 +60,7 @@ export default function SignupPage() {
       const data = await response.json()
       setUser(data.user)
       setToken(data.token)
-      router.push("/dashboard")
+      router.push("/")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed")
     } finally {

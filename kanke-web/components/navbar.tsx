@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useLanguage } from "@/hooks/use-language"
 import { useAuth } from "@/hooks/use-auth"
 import { t } from "@/lib/i18n"
@@ -8,8 +9,14 @@ import { LanguageSwitcher } from "./language-switcher"
 import { MessageSquare, User, LogOut } from "lucide-react"
 
 export function Navbar() {
+  const router = useRouter()
   const { language } = useLanguage()
   const { user, isAuthenticated, logout } = useAuth()
+
+  const handleLogout = () => {
+    logout()
+    router.push("/auth/login")
+  }
 
   const profileHref = user ? `/profile/${user.user_type}` : "/auth/login"
   const chatHref = user ? `/profile/${user.user_type}/chat` : "/auth/login"
@@ -42,7 +49,7 @@ export function Navbar() {
                 <span className="hidden sm:inline">{t("nav.profile", language)}</span>
               </Link>
               <button
-                onClick={() => logout()}
+                onClick={handleLogout}
                 className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
