@@ -7,7 +7,6 @@ Ethiopian real estate marketplace with immersive 360°/VR tours, multilingual UI
 - VR-ready property browsing with 360° scenes and a VR tour launcher
 - Buyer/agent/seller profile flows, authentication pages, and dashboard views
 - Trilingual experience via the i18n helpers and language switcher component
-- Currency toggle with ETB defaults and formatting utilities
 - Reusable UI kit (Radix/shadcn) for forms, dialogs, tables, menus, and toasts
 - Analytics-ready via @vercel/analytics
 
