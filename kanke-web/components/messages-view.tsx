@@ -49,7 +49,8 @@ export function MessagesView() {
             other_user: {
               id: otherUser.id,
               full_name: otherUser.full_name,
-              profile_photo_url: otherUser.profile_photo_url
+              profile_photo_url: otherUser.profile_photo_url,
+              user_type: otherUser.user_type
             },
             messages: []
           }
@@ -150,12 +151,22 @@ export function MessagesView() {
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm text-foreground line-clamp-1">
-                            {conversation.other_user?.full_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground line-clamp-1">
-                            {conversation.messages?.[0]?.content}
-                          </p>
+                          <div className="flex items-center justify-between">
+                            <p className="font-semibold text-sm text-foreground line-clamp-1">
+                              {conversation.other_user?.full_name}
+                            </p>
+                            <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground uppercase">
+                              {conversation.other_user?.user_type}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs text-muted-foreground line-clamp-1">
+                              {conversation.messages?.[0]?.content}
+                            </p>
+                            <span className="text-[9px] text-muted-foreground/50 font-mono">
+                              ID: {conversation.other_user?.id.split('-')[0]}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </button>
@@ -181,8 +192,15 @@ export function MessagesView() {
                     </span>
                   </div>
                   <div>
-                    <p className="font-semibold text-foreground">{selectedConversation.other_user?.full_name}</p>
-                    <p className="text-xs text-muted-foreground">Active now</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-foreground">{selectedConversation.other_user?.full_name}</p>
+                      <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded uppercase font-bold">
+                        {selectedConversation.other_user?.user_type}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      ID: <span className="font-mono">{selectedConversation.other_user?.id}</span>
+                    </p>
                   </div>
                 </div>
               </CardHeader>

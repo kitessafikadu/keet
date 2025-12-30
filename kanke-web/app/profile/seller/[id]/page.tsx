@@ -349,7 +349,7 @@ export default function SellerProfilePage() {
               <MessageSquare className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="text-lg font-semibold">{t("messages.no_messages", language)}</h3>
               <p className="text-muted-foreground">Check the Chat section for all your messages.</p>
-              <Link href="/profile/seller/chat">
+              <Link href={`/profile/seller/${user.id}/chat`}>
                 <Button variant="outline" className="mt-4">Go to Chat</Button>
               </Link>
             </div>

@@ -18,10 +18,10 @@ export const getMessages = async (req: Request, res: Response) => {
       },
       include: {
         sender: {
-          select: { id: true, full_name: true, profile_photo_url: true }
+          select: { id: true, full_name: true, profile_photo_url: true, user_type: true }
         },
         receiver: {
-          select: { id: true, full_name: true, profile_photo_url: true }
+          select: { id: true, full_name: true, profile_photo_url: true, user_type: true }
         },
         property: {
           select: { id: true, title: true }

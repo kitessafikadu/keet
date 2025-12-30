@@ -18,8 +18,8 @@ export function Navbar() {
     router.push("/auth/login")
   }
 
-  const profileHref = user ? `/profile/${user.user_type}` : "/auth/login"
-  const chatHref = user ? `/profile/${user.user_type}/chat` : "/auth/login"
+  const profileHref = user ? `/profile/${user.user_type}/${user.id}` : "/auth/login"
+  const chatHref = user ? `/profile/${user.user_type}/${user.id}/chat` : "/auth/login"
 
   return (
     <nav className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur">
