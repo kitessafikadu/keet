@@ -20,6 +20,14 @@ const nextConfig = {
         source: "/api-backend/messages/:path*",
         destination: "http://localhost:5000/messages/:path*",
       },
+      {
+        source: "/api-backend/upload/:path*",
+        destination: "http://localhost:5000/upload/:path*",
+      },
+      {
+        source: "/uploads/:path*",
+        destination: "http://localhost:5000/uploads/:path*",
+      },
     ]
   },
 }

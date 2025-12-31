@@ -13,13 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { useRouter } from "next/navigation"
-import { Home, MapPin, Bed, Bath, Square, Calendar, Hash, Image as ImageIcon, Loader2 } from "lucide-react"
+import { Home, MapPin, Bed, Bath, Square, Calendar, Hash, Image as ImageIcon, Loader2, X } from "lucide-react"
 
 export default function AddPropertyPage() {
   const { user, token } = useAuth()
   const { language } = useLanguage()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
   
   const [formData, setFormData] = useState({
     title: "",
@@ -32,7 +33,7 @@ export default function AddPropertyPage() {
     bathrooms: "",
     area_sqm: "",
     year_built: new Date().getFullYear().toString(),
-    images: ["/placeholder.svg"]
+    images: [] as string[]
   })
 
   if (!user || (user.user_type !== 'seller' && user.user_type !== 'agent')) {
@@ -81,6 +82,47 @@ export default function AddPropertyPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (!files || files.length === 0) return
+
+    try {
+      setUploading(true)
+      const formDataUpload = new FormData()
+      for (let i = 0; i < files.length; i++) {
+        formDataUpload.append('images', files[i])
+      }
+
+      const res = await fetch('/api-backend/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formDataUpload
+      })
+
+      if (!res.ok) throw new Error("Upload failed")
+
+      const data = await res.json()
+      setFormData(prev => ({
+        ...prev,
+        images: [...prev.images, ...data.urls]
+      }))
+    } catch (error) {
+      console.error("Upload error:", error)
+      alert("Failed to upload images")
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const removeImage = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index)
+    }))
   }
 
   return (
@@ -262,11 +304,40 @@ export default function AddPropertyPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="aspect-video border-2 border-dashed border-muted rounded-lg flex flex-col items-center justify-center text-muted-foreground">
-                <ImageIcon className="w-12 h-12 mb-2" />
-                <p>Image upload coming soon</p>
-                <p className="text-xs">Using default placeholder for now</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                {formData.images.map((url, index) => (
+                  <div key={index} className="relative aspect-video rounded-lg overflow-hidden group">
+                    <img src={url} alt={`Property ${index}`} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute top-1 right-1 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                
+                <label className={`aspect-video border-2 border-dashed border-muted rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                    disabled={uploading}
+                  />
+                  {uploading ? (
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  ) : (
+                    <>
+                      <ImageIcon className="w-8 h-8 mb-2 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Add Images</span>
+                    </>
+                  )}
+                </label>
               </div>
+              <p className="text-xs text-muted-foreground">Upload up to 10 images. First image will be the cover.</p>
             </CardContent>
           </Card>
 

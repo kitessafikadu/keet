@@ -5,6 +5,8 @@ import { PrismaClient } from "@prisma/client";
 import authRoutes from "./routes/auth.routes";
 import propertyRoutes from "./routes/property.routes";
 import messageRoutes from "./routes/message.routes";
+import uploadRoutes from "./routes/upload.routes";
+import path from "path";
 
 dotenv.config();
 
@@ -14,6 +16,7 @@ const port = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../public")));
 
 // Error handler for JSON parsing errors
 app.use((err: any, req: any, res: any, next: any) => {
@@ -33,6 +36,7 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRoutes);
 app.use("/properties", propertyRoutes);
 app.use("/messages", messageRoutes);
+app.use("/upload", uploadRoutes);
 
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
