@@ -54,6 +54,7 @@ export default function AgentProfilePage() {
       if (!token || !user) return;
       try {
         setLoading(true);
+        // We removed published: true constraint in backend for seller_id query to see all properties
         const res = await fetch(`/api-backend/properties?seller_id=${user.id}`, {
           headers: {
             "Authorization": `Bearer ${token}`
@@ -86,12 +87,31 @@ export default function AgentProfilePage() {
   }
 
   const managedProperties = properties;
-  const recentSales: any[] = [];
-  const clientReviews: any[] = [];
-  const upcomingAppointments: any[] = [];
-
-  const totalCommission = 0;
+  const recentSales = properties.filter(p => p.status === 'sold' || p.status === 'rented');
+  
+  const totalCommission = recentSales.reduce((sum, p) => sum + (p.price_birr * 0.02), 0); // Mock 2% commission
   const totalViews = properties.reduce((sum, p) => sum + p.views, 0);
+
+  const togglePropertyStatus = async (propertyId: string, currentStatus: string) => {
+    if (!token) return;
+    const newStatus = currentStatus === 'active' ? 'sold' : 'active';
+    try {
+      const res = await fetch(`/api-backend/properties/${propertyId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (!res.ok) throw new Error("Update failed");
+      
+      setProperties(prev => prev.map(p => p.id === propertyId ? { ...p, status: newStatus } : p));
+    } catch (error) {
+      console.error("Toggle status error:", error);
+      alert("Failed to update status");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -228,8 +248,8 @@ export default function AgentProfilePage() {
                 <TrendingUp className="w-5 h-5 text-teal-500" />
               </div>
               <div>
-                <p className="text-lg font-bold text-foreground">ETB 0</p>
-                <p className="text-xs text-muted-foreground">Commission</p>
+                <p className="text-lg font-bold text-foreground">ETB {totalCommission.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">Est. Commission</p>
               </div>
             </CardContent>
           </Card>
@@ -318,9 +338,19 @@ export default function AgentProfilePage() {
                           <MessageSquare className="w-3 h-3" />{" "}
                           0 inquiries
                         </span>
-                        <Button variant="ghost" size="sm">
-                          <Edit className="w-3 h-3" />
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-7 text-xs"
+                            onClick={() => togglePropertyStatus(property.id, property.status)}
+                          >
+                            Mark as {property.status === 'active' ? 'Sold' : 'Active'}
+                          </Button>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                            <Edit className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

@@ -64,6 +64,27 @@ export default function SellerProfilePage() {
     fetchSellerData();
   }, [token, user?.id]);
 
+  const togglePropertyStatus = async (propertyId: string, currentStatus: string) => {
+    if (!token) return;
+    const newStatus = currentStatus === 'active' ? 'sold' : 'active';
+    try {
+      const res = await fetch(`/api-backend/properties/${propertyId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (!res.ok) throw new Error("Update failed");
+      
+      setProperties(prev => prev.map(p => p.id === propertyId ? { ...p, status: newStatus } : p));
+    } catch (error) {
+      console.error("Toggle status error:", error);
+      alert("Failed to update status");
+    }
+  };
+
   const activeListings = properties.filter(p => p.status === 'active');
   const soldProperties = properties.filter(p => p.status === 'sold');
   const rentedProperties = properties.filter(p => p.status === 'rented');
@@ -242,17 +263,17 @@ export default function SellerProfilePage() {
                         </div>
                         <Badge
                           variant={
-                            property.type === "sale" ? "default" : "secondary"
+                            property.listing_type === "sale" ? "default" : "secondary"
                           }
                         >
-                          {property.type === "sale"
+                          {property.listing_type === "sale"
                             ? t("property.sale", language)
                             : t("property.rental", language)}
                         </Badge>
                       </div>
                       <p className="text-lg font-bold text-primary mb-2">
-                        ETB {property.price.toLocaleString()}
-                        {property.type === "rental" && (
+                        ETB {property.price_birr.toLocaleString()}
+                        {property.listing_type === "rental" && (
                           <span className="text-sm font-normal">/mo</span>
                         )}
                       </p>
@@ -262,11 +283,18 @@ export default function SellerProfilePage() {
                         </span>
                         <span className="flex items-center gap-1">
                           <MessageSquare className="w-3 h-3" />{" "}
-                          {property.inquiries} inquiries
+                          0 inquiries
                         </span>
                       </div>
                       <div className="flex gap-2 mt-3">
-                        <Button variant="outline" size="sm">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => togglePropertyStatus(property.id, property.status)}
+                        >
+                          Mark as {property.status === 'active' ? 'Sold' : 'Active'}
+                        </Button>
+                        <Button variant="ghost" size="sm">
                           <Edit className="w-3 h-3 mr-1" />
                           Edit
                         </Button>
@@ -299,10 +327,10 @@ export default function SellerProfilePage() {
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-green-600">
-                        ETB {property.price.toLocaleString()}
+                        ETB {property.price_birr.toLocaleString()}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Sold on {property.soldDate}
+                        Sold on {new Date(property.updated_at).toLocaleDateString()}
                       </p>
                     </div>
                   </CardContent>
