@@ -39,6 +39,8 @@ import {
   Eye,
 } from "lucide-react";
 
+import { MyListingCard } from "@/components/my-listing-card";
+
 export default function AgentProfilePage() {
   const { language } = useLanguage();
   const { user, token } = useAuth();
@@ -48,6 +50,10 @@ export default function AgentProfilePage() {
   const [pushNotifications, setPushNotifications] = useState(true);
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Derived state for filtered listings
+  const salesListings = properties.filter(p => p.listing_type === 'sale');
+  const rentalListings = properties.filter(p => p.listing_type === 'rental');
 
   useEffect(() => {
     const fetchAgentData = async () => {
@@ -90,26 +96,21 @@ export default function AgentProfilePage() {
   const recentSales = properties.filter(p => p.status === 'sold' || p.status === 'rented');
   
   const totalCommission = recentSales.reduce((sum, p) => sum + (p.price_birr * 0.02), 0); // Mock 2% commission
-  const totalViews = properties.reduce((sum, p) => sum + p.views, 0);
 
-  const togglePropertyStatus = async (propertyId: string, currentStatus: string) => {
-    if (!token) return;
-    const newStatus = currentStatus === 'active' ? 'sold' : 'active';
+  const deleteProperty = async (propertyId: string) => {
+    if (!token || !confirm("Are you sure you want to delete this property? This action cannot be undone.")) return;
     try {
       const res = await fetch(`/api-backend/properties/${propertyId}`, {
-        method: 'PUT',
+        method: 'DELETE',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ status: newStatus })
+        }
       });
-      if (!res.ok) throw new Error("Update failed");
-      
-      setProperties(prev => prev.map(p => p.id === propertyId ? { ...p, status: newStatus } : p));
+      if (!res.ok) throw new Error("Delete failed");
+      setProperties(prev => prev.filter(p => p.id !== propertyId));
     } catch (error) {
-      console.error("Toggle status error:", error);
-      alert("Failed to update status");
+      console.error("Delete error:", error);
+      alert("Failed to delete property");
     }
   };
 
@@ -282,81 +283,73 @@ export default function AgentProfilePage() {
 
           {/* Managed Properties Tab */}
           <TabsContent value="properties">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">
-                {t("profile.managed_properties", language)}
-              </h2>
-              <Button size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Property
-              </Button>
-            </div>
-            {managedProperties.length === 0 ? (
-              <div className="text-center py-12">
-                <Home className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">No properties managed yet</p>
+            <div className="space-y-6">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold">
+                  {t("profile.managed_properties", language)}
+                </h2>
+                <Button size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Property
+                </Button>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {managedProperties.map((property) => (
-                  <Card key={property.id} className="overflow-hidden">
-                    <div className="relative h-40">
-                      <img
-                        src={property.images?.[0] || "/placeholder.svg"}
-                        alt={property.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <Badge
-                        className={`absolute top-2 right-2 ${
-                          property.status === "active"
-                            ? "bg-green-500"
-                            : "bg-amber-500"
-                        }`}
-                      >
-                        {property.status}
-                      </Badge>
-                    </div>
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold text-foreground mb-1">
-                        {property.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground flex items-center gap-1 mb-2">
-                        <MapPin className="w-3 h-3" />
-                        {property.location}
-                      </p>
-                      <p className="text-lg font-bold text-primary mb-3">
-                        ETB {property.price_birr.toLocaleString()}
-                        {property.listing_type === "rental" && (
-                          <span className="text-sm font-normal">/mo</span>
-                        )}
-                      </p>
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Eye className="w-3 h-3" /> {property.views}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MessageSquare className="w-3 h-3" />{" "}
-                          0 inquiries
-                        </span>
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="h-7 text-xs"
-                            onClick={() => togglePropertyStatus(property.id, property.status)}
-                          >
-                            Mark as {property.status === 'active' ? 'Sold' : 'Active'}
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
-                            <Edit className="w-3 h-3" />
-                          </Button>
-                        </div>
+              
+              <Tabs defaultValue="all" className="w-full">
+                  <TabsList className="mb-4">
+                    <TabsTrigger value="all">All Properties ({properties.length})</TabsTrigger>
+                    <TabsTrigger value="sale">For Sale ({salesListings.length})</TabsTrigger>
+                    <TabsTrigger value="rental">For Rent ({rentalListings.length})</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="all" className="space-y-4">
+                    {managedProperties.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Home className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                        <p className="text-muted-foreground">No properties managed yet</p>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+                    ) : (
+                      managedProperties.map(property => (
+                        <MyListingCard 
+                          key={property.id} 
+                          property={property} 
+                          onDelete={deleteProperty}
+                          language={language}
+                        />
+                      ))
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="sale" className="space-y-4">
+                     {salesListings.length === 0 ? (
+                       <p className="text-muted-foreground text-center py-8">No properties for sale.</p>
+                    ) : (
+                      salesListings.map(property => (
+                        <MyListingCard 
+                          key={property.id} 
+                          property={property} 
+                          onDelete={deleteProperty}
+                          language={language}
+                        />
+                      ))
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="rental" className="space-y-4">
+                     {rentalListings.length === 0 ? (
+                       <p className="text-muted-foreground text-center py-8">No properties for rent.</p>
+                    ) : (
+                      rentalListings.map(property => (
+                        <MyListingCard 
+                          key={property.id} 
+                          property={property} 
+                          onDelete={deleteProperty}
+                          language={language}
+                        />
+                      ))
+                    )}
+                  </TabsContent>
+                </Tabs>
+            </div>
           </TabsContent>
 
           {/* Sales Tab */}
