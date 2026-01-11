@@ -35,8 +35,13 @@ import { VRScene } from "@/components/vr-scene"
 import { Footer } from "@/components/footer"
 import { Navbar } from "@/components/navbar"
 
-export default function PropertyDetailPage({ params }: { params: { id: string } }) {
+import { useParams } from "next/navigation"
+
+export default function PropertyDetailPage() {
   const { language } = useLanguage()
+  const params = useParams()
+  const id = params?.id as string
+  
   const [property, setProperty] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(0)
@@ -46,9 +51,10 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
 
   useEffect(() => {
     const fetchProperty = async () => {
+      if (!id) return;
       try {
         setLoading(true)
-        const response = await fetch(`/api-backend/properties/${params.id}`)
+        const response = await fetch(`/api-backend/properties/${id}`)
         if (!response.ok) throw new Error("Property not found")
         const data = await response.json()
         setProperty(data)
@@ -59,7 +65,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
       }
     }
     fetchProperty()
-  }, [params.id])
+  }, [id])
 
   const handleShare = (platform: string) => {
     if (!property) return

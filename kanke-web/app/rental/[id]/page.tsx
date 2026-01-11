@@ -13,8 +13,13 @@ import { LanguageSwitcher } from "@/components/language-switcher"
 import { Footer } from "@/components/footer"
 import { Navbar } from "@/components/navbar"
 
-export default function RentalDetailPage({ params }: { params: { id: string } }) {
+import { useParams } from "next/navigation"
+
+export default function RentalDetailPage() {
   const { language } = useLanguage()
+  const params = useParams()
+  const id = params?.id as string
+  
   const [rental, setRental] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
@@ -22,9 +27,10 @@ export default function RentalDetailPage({ params }: { params: { id: string } })
 
   useEffect(() => {
     const fetchRental = async () => {
+      if (!id) return;
       try {
         setLoading(true)
-        const response = await fetch(`/api-backend/properties/${params.id}`)
+        const response = await fetch(`/api-backend/properties/${id}`)
         if (!response.ok) throw new Error("Rental not found")
         const data = await response.json()
         setRental(data)
@@ -35,7 +41,7 @@ export default function RentalDetailPage({ params }: { params: { id: string } })
       }
     }
     fetchRental()
-  }, [params.id])
+  }, [id])
 
   if (loading) {
     return (
