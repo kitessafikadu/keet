@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
@@ -23,20 +23,66 @@ import {
   Bell,
   Settings,
   User,
-  MapPin,
-  Trash2,
-  ChevronRight,
   Shield,
   CheckCircle2,
 } from "lucide-react";
+import { MyListingCard } from "@/components/my-listing-card";
 
 export default function BuyerProfilePage() {
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [activeTab, setActiveTab] = useState("saved");
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
   const [pushNotifications, setPushNotifications] = useState(true);
+
+  const [savedProperties, setSavedProperties] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchSavedProperties = async () => {
+      if (!token || !user) return;
+      try {
+        setLoading(true);
+        const res = await fetch(`/api-backend/saved-properties`, {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSavedProperties(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch saved properties:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (activeTab === 'saved') {
+      fetchSavedProperties();
+    }
+  }, [token, user?.id, activeTab]);
+
+  const handleUnsave = async (propertyId: string) => {
+      if (!token) return;
+      try {
+        // We use the toggle endpoint to unsave
+        const res = await fetch(`/api-backend/saved-properties`, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ propertyId })
+        });
+        if (res.ok) {
+            setSavedProperties(prev => prev.filter(p => p.id !== propertyId));
+        }
+      } catch (error) {
+          console.error("Failed to unsave:", error);
+      }
+  };
 
   if (!user) {
     return (
@@ -52,7 +98,6 @@ export default function BuyerProfilePage() {
     );
   }
 
-  const savedProperties: any[] = [];
   const recentlyViewed: any[] = [];
   const scheduledViewings: any[] = [];
 
@@ -193,14 +238,28 @@ export default function BuyerProfilePage() {
 
           {/* Saved Properties Tab */}
           <TabsContent value="saved">
-            <div className="text-center py-12">
-              <Heart className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No saved properties yet</h3>
-              <p className="text-muted-foreground mb-6">Browse properties and heart them to see them here!</p>
-              <Link href="/browse">
-                <Button>Browse Properties</Button>
-              </Link>
-            </div>
+            {savedProperties.length === 0 ? (
+                <div className="text-center py-12">
+                <Heart className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-xl font-semibold mb-2">No saved properties yet</h3>
+                <p className="text-muted-foreground mb-6">Browse properties and heart them to see them here!</p>
+                <Link href="/browse">
+                    <Button>Browse Properties</Button>
+                </Link>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {savedProperties.map(property => (
+                        <div key={property.id} className="relative">
+                            <MyListingCard 
+                                property={property} 
+                                onDelete={handleUnsave} 
+                                language={language}
+                            />
+                        </div>
+                    ))}
+                </div>
+            )}
           </TabsContent>
 
           {/* Scheduled Viewings Tab */}

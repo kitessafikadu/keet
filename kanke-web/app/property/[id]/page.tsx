@@ -37,8 +37,11 @@ import { Navbar } from "@/components/navbar"
 
 import { useParams } from "next/navigation"
 
+import { useAuth } from "@/hooks/use-auth"  // Ensure this hook is imported or available
+
 export default function PropertyDetailPage() {
   const { language } = useLanguage()
+  const { user, token } = useAuth()
   const params = useParams()
   const id = params?.id as string
   
@@ -66,6 +69,51 @@ export default function PropertyDetailPage() {
     }
     fetchProperty()
   }, [id])
+
+  useEffect(() => {
+    const checkSavedStatus = async () => {
+      if (!id || !user || !token) return;
+      try {
+        const response = await fetch(`/api-backend/saved-properties/${id}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setIsFavorited(data.saved);
+        }
+      } catch (error) {
+        console.error("Failed to check saved status:", error);
+      }
+    };
+    checkSavedStatus();
+  }, [id, user, token]);
+
+  const toggleFavorite = async () => {
+    if (!user) {
+      // Redirect to login or show alert
+      alert("Please login to save properties");
+      return;
+    }
+    try {
+      const response = await fetch(`/api-backend/saved-properties`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ propertyId: id })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setIsFavorited(data.saved);
+      }
+    } catch (error) {
+      console.error("Failed to toggle favorite:", error);
+    }
+  };
 
   const handleShare = (platform: string) => {
     if (!property) return
@@ -313,7 +361,7 @@ export default function PropertyDetailPage() {
                     size="sm"
                     variant="outline"
                     className="flex-1 gap-1 bg-transparent"
-                    onClick={() => setIsFavorited(!isFavorited)}
+                    onClick={toggleFavorite}
                   >
                     <Heart className={`w-3 h-3 ${isFavorited ? "fill-current text-red-500" : ""}`} />
                     Save

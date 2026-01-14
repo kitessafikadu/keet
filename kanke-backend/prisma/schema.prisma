@@ -29,6 +29,7 @@ model User {
   properties        Property[]
   sentMessages      Message[]  @relation("SentMessages")
   receivedMessages  Message[]  @relation("ReceivedMessages")
+  savedProperties   SavedProperty[]
 }
 
 model Property {
@@ -61,6 +62,7 @@ model Property {
   updated_at         DateTime @updatedAt
 
   messages           Message[]
+  savedBy            SavedProperty[]
 }
 
 model Message {
@@ -74,4 +76,15 @@ model Message {
   content     String
   read        Boolean   @default(false)
   created_at  DateTime  @default(now())
+}
+
+model SavedProperty {
+  id          String   @id @default(uuid())
+  user_id     String
+  user        User     @relation(fields: [user_id], references: [id])
+  property_id String
+  property    Property @relation(fields: [property_id], references: [id])
+  created_at  DateTime @default(now())
+
+  @@unique([user_id, property_id]) // Prevent duplicate saves by same user
 }

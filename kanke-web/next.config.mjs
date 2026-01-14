@@ -25,6 +25,10 @@ const nextConfig = {
         destination: "http://localhost:5000/upload/:path*",
       },
       {
+        source: "/api-backend/saved-properties/:path*",
+        destination: "http://localhost:5000/saved-properties/:path*",
+      },
+      {
         source: "/uploads/:path*",
         destination: "http://localhost:5000/uploads/:path*",
       },
