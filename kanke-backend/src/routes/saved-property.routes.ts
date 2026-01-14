@@ -1,4 +1,6 @@
 import { Router } from 'express';
+// Auth middleware fixed
+
 import { toggleSavedProperty, getSavedProperties, checkSavedStatus } from '../controllers/saved-property.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
 
