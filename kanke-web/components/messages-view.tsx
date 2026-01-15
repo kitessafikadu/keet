@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { useLanguage } from "@/hooks/use-language"
@@ -129,7 +129,16 @@ export function MessagesView() {
   }, [token, user?.id])
 
   const selectedConversation = conversations.find((c) => c.id === selectedConvId)
-  const messages = selectedConversation?.messages || []
+  // Create a reversed copy of messages for display (Oldest -> Newest)
+  const messages = selectedConversation?.messages ? [...selectedConversation.messages].reverse() : []
+  
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollIntoView({ behavior: "smooth" })
+    }
+  }, [messages, selectedConvId])
 
   const handleSendMessage = async () => {
     if (!newMessage.trim() || !selectedConversation || !user || !token) return
@@ -325,6 +334,7 @@ export function MessagesView() {
                         </div>
                       </div>
                     ))}
+                    <div ref={scrollRef} />
                   </div>
                 </ScrollArea>
               </div>

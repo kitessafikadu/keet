@@ -56,7 +56,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${libreBaskerville.variable} ${sourceSerif.variable}`}
     >
-      <body className={`font-sans antialiased`}>
+      <body 
+        className={`font-sans antialiased`}
+        suppressHydrationWarning
+      >
         {children}
         <Analytics />
       </body>
