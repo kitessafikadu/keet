@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { useLanguage } from "@/hooks/use-language"
 import { t } from "@/lib/i18n"
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Send, MessageSquare } from "lucide-react"
+import { Send, MessageSquare, Trash2 } from "lucide-react"
 import type { Conversation as BaseConversation, Message } from "@/lib/messaging-types"
 
 interface Conversation extends BaseConversation {
@@ -18,6 +19,8 @@ interface Conversation extends BaseConversation {
 export function MessagesView() {
   const { user, token } = useAuth()
   const { language } = useLanguage()
+  const searchParams = useSearchParams()
+  const router = useRouter()
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -70,7 +73,48 @@ export function MessagesView() {
       )
       
       setConversations(convList)
-      if (convList.length > 0 && !selectedConvId) {
+      
+      // Handle URL params for new conversation or selecting existing one
+      const contactId = searchParams.get('contactId')
+      const propertyId = searchParams.get('propertyId')
+      
+      if (contactId && propertyId) {
+        // Check if conversation already exists
+        const existingConv = convList.find(c => 
+          (c.user_id_1 === user?.id && c.user_id_2 === contactId && c.property_id === propertyId) ||
+          (c.user_id_2 === user?.id && c.user_id_1 === contactId && c.property_id === propertyId) || 
+          // Check by composed ID logic if necessary, but searching by properties is safer
+          c.id === `${propertyId}-${contactId}` || c.id === `${propertyId}-${user?.id}`
+        )
+
+        if (existingConv) {
+          setSelectedConvId(existingConv.id)
+        } else {
+          // Create a draft conversation
+          const contactName = searchParams.get('contactName') || 'User'
+          const contactType = searchParams.get('contactType') || 'user'
+          const contactImage = searchParams.get('contactImage') || "" 
+          
+          const draftId = `draft-${propertyId}-${contactId}`
+          const newConv: Conversation = {
+            id: draftId,
+            user_id_1: user?.id || "",
+            user_id_2: contactId,
+            property_id: propertyId,
+            updated_at: new Date().toISOString(),
+            other_user: {
+              id: contactId,
+              full_name: contactName,
+              profile_photo_url: contactImage,
+              user_type: contactType
+            },
+            messages: []
+          }
+          
+          setConversations(prev => [newConv, ...prev])
+          setSelectedConvId(draftId)
+        }
+      } else if (convList.length > 0 && !selectedConvId) {
         setSelectedConvId(convList[0].id)
       }
     } catch (error) {
@@ -107,10 +151,46 @@ export function MessagesView() {
 
       if (res.ok) {
         setNewMessage("")
-        fetchMessages() // Refresh to get the new message
+        // Removing the draft ID if it was a draft
+        if (selectedConversation.id.startsWith('draft-')) {
+           // We need to re-fetch to get the real ID from backend eventually, 
+           // but for now fetchMessages will refresh everything
+           await fetchMessages()
+           // We might lose selection if we don't know the new ID, but fetchMessages logic might help 
+           // actually better to just fetchMessages and let it resolve.
+        } else {
+           fetchMessages() 
+        }
       }
     } catch (error) {
       console.error("Send message error:", error)
+    }
+  }
+
+  const handleDeleteConversation = async (e: React.MouseEvent, conv: Conversation) => {
+    e.stopPropagation()
+    if (!confirm(t("messages.confirm_delete", language) || "Are you sure you want to delete this conversation?")) return
+    if (!token || !user) return
+
+    // If it's a draft, just remove from state
+    if (conv.id.startsWith('draft-')) {
+      setConversations(prev => prev.filter(c => c.id !== conv.id))
+      if (selectedConvId === conv.id) setSelectedConvId(null)
+      return
+    }
+
+    try {
+      const res = await fetch(`/api-backend/messages/conversation/${conv.property_id}/${user.id}/${conv.other_user?.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+
+      if (res.ok) {
+        setConversations(prev => prev.filter(c => c.id !== conv.id))
+        if (selectedConvId === conv.id) setSelectedConvId(null)
+      }
+    } catch (error) {
+      console.error("Delete conversation error:", error)
     }
   }
 
@@ -135,14 +215,16 @@ export function MessagesView() {
                   </p>
                 ) : (
                   conversations.map((conversation) => (
-                    <button
+                    <div
                       key={conversation.id}
                       onClick={() => handleSelectConversation(conversation.id)}
-                      className={`w-full text-left p-3 rounded-lg transition-colors ${
+                      className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${
                         selectedConvId === conversation.id
                           ? "bg-primary/10 border border-primary"
                           : "hover:bg-muted border border-transparent"
                       }`}
+                      role="button"
+                      tabIndex={0}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
@@ -168,8 +250,16 @@ export function MessagesView() {
                             </span>
                           </div>
                         </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                          onClick={(e) => handleDeleteConversation(e, conversation)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
-                    </button>
+                    </div>
                   ))
                 )}
               </div>

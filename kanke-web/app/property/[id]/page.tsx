@@ -348,7 +348,10 @@ export default function PropertyDetailPage() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Link href={`/profile/${property.seller.user_type}/${property.seller.id}/chat`} className="flex-1">
+                  <Link 
+                    href={user ? `/profile/${user.user_type}/${user.id}/chat?contactId=${property.seller.id}&propertyId=${property.id}&contactName=${encodeURIComponent(property.seller.full_name)}&contactType=${property.seller.user_type}&contactImage=${encodeURIComponent(property.seller.profile_photo_url || "")}` : "/auth/login"} 
+                    className="flex-1"
+                  >
                     <Button size="sm" className="w-full gap-1">
                       <MessageSquare className="w-3 h-3" />
                       Contact

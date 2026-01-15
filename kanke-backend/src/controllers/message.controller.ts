@@ -69,3 +69,34 @@ export const markAsRead = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to update message" });
   }
 };
+
+export const deleteConversation = async (req: Request, res: Response) => {
+  try {
+    const { userId1, userId2, propertyId } = req.params;
+
+    // Delete all messages between these two users for this property
+    // We need to match messages where (sender=userId1 AND receiver=userId2) OR (sender=userId2 AND receiver=userId1)
+    // AND property_id = propertyId
+    
+    // Note: If propertyId is 'null' string or missing, handle accordingly, but for now we assume propertyId is important for grouping
+    
+    await prisma.message.deleteMany({
+      where: {
+        AND: [
+          {
+            OR: [
+              { sender_id: userId1, receiver_id: userId2 },
+              { sender_id: userId2, receiver_id: userId1 }
+            ]
+          },
+          { property_id: propertyId }
+        ]
+      }
+    });
+
+    res.json({ message: "Conversation deleted successfully" });
+  } catch (error) {
+    console.error("Delete conversation error:", error);
+    res.status(500).json({ error: "Failed to delete conversation" });
+  }
+};

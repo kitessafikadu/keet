@@ -21,5 +21,6 @@ export interface Conversation {
     id: string
     full_name: string
     profile_photo_url?: string
+    user_type?: string
   }
 }
