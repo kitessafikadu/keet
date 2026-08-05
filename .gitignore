@@ -1,7 +1,10 @@
-node_modules
-.next
-dist
-.env
-.env.local
-.DS_Store
-*.log
+# Backend
+backend/node_modules
+backend/.env
+backend/dist
+
+# Web
+web/node_modules
+web/.env
+web/dist
+web/.next 
