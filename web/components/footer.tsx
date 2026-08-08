@@ -15,7 +15,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-2">
-            <h4 className="font-bold text-foreground">Kanke</h4>
+            <h4 className="font-bold text-foreground">Keet</h4>
             <p className="text-sm text-muted-foreground">Connecting buyers, sellers, and agents with VR tours</p>
           </div>
           <div className="space-y-2">
@@ -70,7 +70,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-border pt-8 text-center text-muted-foreground text-sm">
-          <p>© 2025 Kanke - Ethiopian VR Real Estate Platform. All rights reserved.</p>
+          <p>© 2025 Keet - Ethiopian VR Real Estate Platform. All rights reserved.</p>
         </div>
       </div>
     </footer>

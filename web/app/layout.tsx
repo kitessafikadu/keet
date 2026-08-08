@@ -22,14 +22,14 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Kanke - Ethiopian VR Real Estate",
+  title: "Keet - Ethiopian VR Real Estate",
   description:
     "Discover your dream property in Ethiopia with immersive 360° VR tours. Buy, sell, or rent properties with VR headset support. Ethiopian Birr (ETB) pricing, trilingual interface (English, Amharic, Afan Oromo).",
   generator: "",
   keywords:
-    "Kanke, Ethiopian real estate, VR property tours, virtual reality, Addis Ababa properties, real estate marketplace",
+    "Keet, Ethiopian real estate, VR property tours, virtual reality, Addis Ababa properties, real estate marketplace",
   openGraph: {
-    title: "Kanke - Ethiopian VR Real Estate Platform",
+    title: "Keet - Ethiopian VR Real Estate Platform",
     description:
       "Experience immersive virtual reality property tours across Ethiopia",
     type: "website",
@@ -56,10 +56,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${libreBaskerville.variable} ${sourceSerif.variable}`}
     >
-      <body 
-        className={`font-sans antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`font-sans antialiased`} suppressHydrationWarning>
         {children}
         <Analytics />
       </body>

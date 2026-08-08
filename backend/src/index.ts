@@ -21,16 +21,18 @@ app.use(express.static(path.join(__dirname, "../public")));
 
 // Error handler for JSON parsing errors
 app.use((err: any, req: any, res: any, next: any) => {
-  if (err instanceof SyntaxError && 'body' in err) {
-    console.error('JSON Parsing Error:', err.message);
-    return res.status(400).json({ error: 'Invalid JSON', message: err.message });
+  if (err instanceof SyntaxError && "body" in err) {
+    console.error("JSON Parsing Error:", err.message);
+    return res
+      .status(400)
+      .json({ error: "Invalid JSON", message: err.message });
   }
   next(err);
 });
 
 // Basic health check
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", service: "kanke-backend" });
+  res.json({ status: "ok", service: "keet-backend" });
 });
 
 // Routes

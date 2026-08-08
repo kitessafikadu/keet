@@ -156,7 +156,7 @@ export default function AgentProfilePage() {
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
                     <span className="flex items-center gap-1">
                       <Building className="w-4 h-4" />
-                      Kanke Realty
+                      Keet Realty
                     </span>
                     <span className="flex items-center gap-1">
                       <Briefcase className="w-4 h-4" />

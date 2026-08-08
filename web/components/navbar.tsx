@@ -1,25 +1,29 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useLanguage } from "@/hooks/use-language"
-import { useAuth } from "@/hooks/use-auth"
-import { t } from "@/lib/i18n"
-import { LanguageSwitcher } from "./language-switcher"
-import { MessageSquare, User, LogOut } from "lucide-react"
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLanguage } from "@/hooks/use-language";
+import { useAuth } from "@/hooks/use-auth";
+import { t } from "@/lib/i18n";
+import { LanguageSwitcher } from "./language-switcher";
+import { MessageSquare, User, LogOut } from "lucide-react";
 
 export function Navbar() {
-  const router = useRouter()
-  const { language } = useLanguage()
-  const { user, isAuthenticated, logout } = useAuth()
+  const router = useRouter();
+  const { language } = useLanguage();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const handleLogout = () => {
-    logout()
-    router.push("/auth/login")
-  }
+    logout();
+    router.push("/auth/login");
+  };
 
-  const profileHref = user ? `/profile/${user.user_type}/${user.id}` : "/auth/login"
-  const chatHref = user ? `/profile/${user.user_type}/${user.id}/chat` : "/auth/login"
+  const profileHref = user
+    ? `/profile/${user.user_type}/${user.id}`
+    : "/auth/login";
+  const chatHref = user
+    ? `/profile/${user.user_type}/${user.id}/chat`
+    : "/auth/login";
 
   return (
     <nav className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur">
@@ -28,7 +32,7 @@ export function Navbar() {
           <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/70 rounded-lg flex items-center justify-center text-primary-foreground font-bold shadow-lg">
             K
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Kanke</h1>
+          <h1 className="text-2xl font-bold text-foreground">Keet</h1>
         </Link>
 
         <div className="flex items-center gap-6">
@@ -46,18 +50,25 @@ export function Navbar() {
                 className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">{t("nav.profile", language)}</span>
+                <span className="hidden sm:inline">
+                  {t("nav.profile", language)}
+                </span>
               </Link>
               <button
                 onClick={handleLogout}
                 className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">{t("nav.logout", language)}</span>
+                <span className="hidden sm:inline">
+                  {t("nav.logout", language)}
+                </span>
               </button>
             </>
           ) : (
-            <Link href="/auth/login" className="text-foreground hover:text-primary transition-colors">
+            <Link
+              href="/auth/login"
+              className="text-foreground hover:text-primary transition-colors"
+            >
               {t("nav.login", language)}
             </Link>
           )}
@@ -65,5 +76,5 @@ export function Navbar() {
         </div>
       </div>
     </nav>
-  )
+  );
 }
