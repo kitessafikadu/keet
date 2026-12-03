@@ -26,6 +26,7 @@ function BrowseContent() {
   const [filters, setFilters] = useState({
     location: searchParams.get("location") || "",
     type: searchParams.get("type") || "",
+    listing_type: searchParams.get("listing_type") || "",
     minPrice: "",
     maxPrice: "",
     minBedrooms: "",
@@ -40,6 +41,7 @@ function BrowseContent() {
         const query = new URLSearchParams()
         if (filters.location) query.append("location", filters.location)
         if (filters.type) query.append("type", filters.type)
+        if (filters.listing_type) query.append("listing_type", filters.listing_type)
 
         const response = await fetch(`/api-backend/properties?${query.toString()}`)
         if (!response.ok) throw new Error("Failed to fetch properties")
@@ -57,7 +59,7 @@ function BrowseContent() {
     return () => {
       active = false
     }
-  }, [filters.location, filters.type])
+  }, [filters.location, filters.type, filters.listing_type])
 
   const filteredProperties = useMemo(() => {
     return properties.filter((property) => {
@@ -152,7 +154,7 @@ function BrowseContent() {
                 <Button
                   variant="outline"
                   className="w-full bg-transparent"
-                  onClick={() => setFilters({ location: "", type: "", minPrice: "", maxPrice: "", minBedrooms: "" })}
+                  onClick={() => setFilters({ location: "", type: "", listing_type: "", minPrice: "", maxPrice: "", minBedrooms: "" })}
                 >
                   Clear Filters
                 </Button>

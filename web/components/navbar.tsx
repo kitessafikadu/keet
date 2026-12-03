@@ -1,27 +1,40 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
 import { t } from "@/lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
-import { MessageSquare, User, LogOut } from "lucide-react";
+import { MessageSquare, User, LogOut, Search, PlusCircle, Shield } from "lucide-react";
 
 export function Navbar() {
   const router = useRouter();
   const { language } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLogout = () => {
     logout();
     router.push("/auth/login");
   };
 
-  const profileHref = user
-    ? `/profile/${user.user_type}/${user.id}`
+  const authed = mounted && isAuthenticated && user;
+  const isAdmin = authed && user.user_type === "admin";
+  const canAddProperty = authed && (user.user_type === "seller" || user.user_type === "agent");
+
+  const profileHref = authed
+    ? isAdmin
+      ? "/admin"
+      : `/profile/${user.user_type}/${user.id}`
     : "/auth/login";
-  const chatHref = user
+
+  const chatHref = authed && !isAdmin
     ? `/profile/${user.user_type}/${user.id}/chat`
     : "/auth/login";
 
@@ -35,28 +48,50 @@ export function Navbar() {
           <h1 className="text-2xl font-bold text-foreground">Keet</h1>
         </Link>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link
-            href={chatHref}
-            className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
+            href="/browse"
+            className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
           >
-            <MessageSquare className="w-4 h-4" />
-            <span className="hidden sm:inline">{t("nav.chat", language)}</span>
+            <Search className="w-4 h-4" />
+            <span className="hidden sm:inline">{t("nav.browse", language)}</span>
           </Link>
-          {isAuthenticated ? (
+
+          {canAddProperty && (
+            <Link
+              href="/property/add"
+              className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span className="hidden md:inline">Add Property</span>
+            </Link>
+          )}
+
+          {authed && !isAdmin && (
+            <Link
+              href={chatHref}
+              className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span className="hidden sm:inline">{t("nav.chat", language)}</span>
+            </Link>
+          )}
+
+          {authed ? (
             <>
               <Link
                 href={profileHref}
-                className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
+                className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
               >
-                <User className="w-4 h-4" />
+                {isAdmin ? <Shield className="w-4 h-4" /> : <User className="w-4 h-4" />}
                 <span className="hidden sm:inline">
-                  {t("nav.profile", language)}
+                  {isAdmin ? "Admin" : user.full_name?.split(" ")[0] || t("nav.profile", language)}
                 </span>
               </Link>
               <button
+                type="button"
                 onClick={handleLogout}
-                className="text-foreground hover:text-primary transition-colors flex items-center gap-2"
+                className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span className="hidden sm:inline">
@@ -65,12 +100,20 @@ export function Navbar() {
               </button>
             </>
           ) : (
-            <Link
-              href="/auth/login"
-              className="text-foreground hover:text-primary transition-colors"
-            >
-              {t("nav.login", language)}
-            </Link>
+            <>
+              <Link
+                href="/auth/login"
+                className="text-foreground hover:text-primary transition-colors text-sm sm:text-base"
+              >
+                {t("nav.login", language)}
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="hidden sm:inline-block px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                {t("nav.signup", language)}
+              </Link>
+            </>
           )}
           <LanguageSwitcher />
         </div>

@@ -5,7 +5,7 @@ export interface User {
   email: string
   full_name: string
   phone: string
-  user_type: "buyer" | "seller" | "agent"
+  user_type: "buyer" | "seller" | "agent" | "admin"
   profile_photo_url?: string
   bio?: string
   verified: boolean
@@ -27,5 +27,5 @@ export interface LoginCredentials {
 export interface SignupData extends LoginCredentials {
   full_name: string
   phone: string
-  user_type: "buyer" | "seller" | "agent"
+  user_type: "buyer" | "seller" | "agent" | "admin"
 }

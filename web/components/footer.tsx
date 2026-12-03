@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useLanguage } from "@/hooks/use-language"
+import { useAuth } from "@/hooks/use-auth"
 import { t } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -9,6 +11,20 @@ import { ChevronDown } from "lucide-react"
 
 export function Footer() {
   const { language, setLanguage } = useLanguage()
+  const { user, isAuthenticated } = useAuth()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const currentYear = new Date().getFullYear()
+  const authed = mounted && isAuthenticated && user
+  const profileHref = authed
+    ? user.user_type === "admin"
+      ? "/admin"
+      : `/profile/${user.user_type}/${user.id}`
+    : "/auth/login"
 
   return (
     <footer className="border-t border-border py-12 px-4 bg-card/50">
@@ -26,24 +42,46 @@ export function Footer() {
                   {t("nav.browse", language)}
                 </Link>
               </li>
-              <li>
-                <Link href="/auth/login" className="hover:text-primary transition-colors">
-                  {t("nav.login", language)}
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth/signup" className="hover:text-primary transition-colors">
-                  {t("nav.signup", language)}
-                </Link>
-              </li>
+              {authed ? (
+                <li>
+                  <Link href={profileHref} className="hover:text-primary transition-colors">
+                    {user.user_type === "admin" ? "Admin Panel" : t("nav.profile", language)}
+                  </Link>
+                </li>
+              ) : (
+                <>
+                  <li>
+                    <Link href="/auth/login" className="hover:text-primary transition-colors">
+                      {t("nav.login", language)}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/auth/signup" className="hover:text-primary transition-colors">
+                      {t("nav.signup", language)}
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
           <div className="space-y-2">
             <h4 className="font-semibold text-foreground text-sm">Support</h4>
             <ul className="space-y-1 text-sm text-muted-foreground">
-              <li className="hover:text-primary transition-colors cursor-pointer">Help Center</li>
-              <li className="hover:text-primary transition-colors cursor-pointer">Contact Us</li>
-              <li className="hover:text-primary transition-colors cursor-pointer">Privacy Policy</li>
+              <li>
+                <Link href="/browse" className="hover:text-primary transition-colors">
+                  Find Properties
+                </Link>
+              </li>
+              <li>
+                <a href="mailto:support@keet.et" className="hover:text-primary transition-colors">
+                  Contact Us
+                </a>
+              </li>
+              <li>
+                <Link href="/browse?listing_type=rental" className="hover:text-primary transition-colors">
+                  Rentals
+                </Link>
+              </li>
             </ul>
           </div>
           <div className="space-y-2">
@@ -70,7 +108,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-border pt-8 text-center text-muted-foreground text-sm">
-          <p>© 2025 Keet - Ethiopian VR Real Estate Platform. All rights reserved.</p>
+          <p>© {currentYear} Keet - Ethiopian VR Real Estate Platform. All rights reserved.</p>
         </div>
       </div>
     </footer>

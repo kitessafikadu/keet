@@ -35,12 +35,12 @@ export default function HomePage() {
         ])
         
         const [propsData, rentalsData] = await Promise.all([
-          propsRes.json(),
-          rentalsRes.json()
+          propsRes.ok ? propsRes.json() : [],
+          rentalsRes.ok ? rentalsRes.json() : []
         ])
         
-        setFeaturedProperties(propsData.slice(0, 4))
-        setFeaturedRentals(rentalsData.slice(0, 4))
+        setFeaturedProperties(Array.isArray(propsData) ? propsData.slice(0, 4) : [])
+        setFeaturedRentals(Array.isArray(rentalsData) ? rentalsData.slice(0, 4) : [])
       } catch (error) {
         console.error("Failed to fetch featured listings:", error)
       } finally {

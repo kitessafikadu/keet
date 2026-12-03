@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { useLanguage } from "@/hooks/use-language"
@@ -19,8 +19,14 @@ import type { LoginCredentials } from "@/lib/auth-types"
 
 export default function LoginPage() {
   const router = useRouter()
-  const { setUser, setToken } = useAuth()
+  const { user, isAuthenticated, setUser, setToken } = useAuth()
   const { language } = useLanguage()
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      router.replace(user.user_type === "admin" ? "/admin" : "/")
+    }
+  }, [isAuthenticated, user, router])
   const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
     password: "",
@@ -47,13 +53,14 @@ export default function LoginPage() {
       })
 
       if (!response.ok) {
-        throw new Error("Login failed")
+        const errData = await response.json().catch(() => ({}))
+        throw new Error(errData.error || "Invalid email or password")
       }
 
       const data = await response.json()
       setUser(data.user)
       setToken(data.token)
-      router.push("/")
+      router.push(data.user?.user_type === "admin" ? "/admin" : "/")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed")
     } finally {
