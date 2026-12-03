@@ -3,9 +3,6 @@ const apiUrl = (process.env.NEXT_API_URL || process.env.BACKEND_URL || "http://l
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: ["10.101.13.230"],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
   },
@@ -43,6 +40,10 @@ const nextConfig = {
       {
         source: "/api-backend/admin/:path*",
         destination: `${apiUrl}/admin/:path*`,
+      },
+      {
+        source: "/api-backend/bookings/:path*",
+        destination: `${apiUrl}/bookings/:path*`,
       },
       {
         source: "/uploads/:path*",

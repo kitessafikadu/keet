@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { useAuth } from "@/hooks/use-auth"
+import { toast } from "sonner"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -12,14 +14,18 @@ import { formatPrice, convertBirrToUSD } from "@/lib/currency"
 import { Lock, Smartphone, CreditCard, Shield } from "lucide-react"
 
 interface CheckoutPaymentUIProps {
+  propertyId?: string
   propertyTitle: string
   priceInBirr: number
 }
 
-export function CheckoutPaymentUI({ propertyTitle, priceInBirr }: CheckoutPaymentUIProps) {
+export function CheckoutPaymentUI({ propertyId, propertyTitle, priceInBirr }: CheckoutPaymentUIProps) {
   const { language } = useLanguage()
   const { currency } = useCurrency()
+  const { token, isAuthenticated } = useAuth()
   const [paymentMethod, setPaymentMethod] = useState<"telebirr" | "cbe" | "card" | "paypal">("telebirr")
+  const [submitting, setSubmitting] = useState(false)
+  const [bookingRef, setBookingRef] = useState<string | null>(null)
 
   const bookingFee = priceInBirr * 0.05
   const totalPrice = priceInBirr + bookingFee
@@ -134,10 +140,55 @@ export function CheckoutPaymentUI({ propertyTitle, priceInBirr }: CheckoutPaymen
         </div>
 
         {/* CTA Button */}
-        <Button size="lg" className="w-full gap-2 text-base font-semibold">
-          <Shield className="w-4 h-4" />
-          {t("checkout.complete_reservation", language)}
-        </Button>
+        {bookingRef ? (
+          <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1">
+            <p className="font-semibold text-emerald-700 dark:text-emerald-400">Reservation Created</p>
+            <p className="text-xs text-muted-foreground">
+              Reference: <span className="font-mono font-bold text-foreground">{bookingRef}</span>
+            </p>
+          </div>
+        ) : (
+          <Button
+            size="lg"
+            className="w-full gap-2 text-base font-semibold"
+            disabled={submitting}
+            onClick={async () => {
+              if (!isAuthenticated || !token) {
+                toast.error("Please log in to complete a reservation")
+                return
+              }
+              if (!propertyId) {
+                toast.error("Missing property ID")
+                return
+              }
+              try {
+                setSubmitting(true)
+                const res = await fetch("/api-backend/bookings", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({ propertyId, paymentMethod }),
+                })
+                if (!res.ok) {
+                  const err = await res.json().catch(() => ({}))
+                  throw new Error(err.error || "Reservation failed")
+                }
+                const data = await res.json()
+                setBookingRef(data.reference)
+                toast.success(`Reservation created (${data.reference})`)
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Reservation failed")
+              } finally {
+                setSubmitting(false)
+              }
+            }}
+          >
+            <Shield className="w-4 h-4" />
+            {submitting ? "Processing..." : t("checkout.complete_reservation", language)}
+          </Button>
+        )}
 
         <p className="text-xs text-center text-muted-foreground bg-primary/5 p-2 rounded">
           Your payment information is secure, encrypted, and processed by trusted payment partners.

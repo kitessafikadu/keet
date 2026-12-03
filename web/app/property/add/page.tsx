@@ -14,6 +14,7 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { useRouter } from "next/navigation"
 import { Home, MapPin, Bed, Bath, Square, Calendar, Hash, Image as ImageIcon, Loader2, X } from "lucide-react"
+import { toast } from "sonner"
 
 export default function AddPropertyPage() {
   const { user, token } = useAuth()
@@ -33,6 +34,7 @@ export default function AddPropertyPage() {
     bathrooms: "",
     area_sqm: "",
     year_built: new Date().getFullYear().toString(),
+    vr_tour_url: "",
     images: [] as string[]
   })
 
@@ -74,11 +76,12 @@ export default function AddPropertyPage() {
 
       if (!res.ok) throw new Error("Failed to create property")
       
-      const data = await res.json()
-      router.push(`/profile/${user.user_type}/${user.id}`)
+      await res.json()
+      toast.success("Property listed successfully")
+      router.push("/dashboard")
     } catch (error) {
       console.error("Property creation error:", error)
-      alert("Failed to create property. Please try again.")
+      toast.error("Failed to create property. Please try again.")
     } finally {
       setLoading(false)
     }
@@ -112,7 +115,7 @@ export default function AddPropertyPage() {
       }))
     } catch (error) {
       console.error("Upload error:", error)
-      alert("Failed to upload images")
+      toast.error("Failed to upload images")
     } finally {
       setUploading(false)
     }
@@ -292,6 +295,16 @@ export default function AddPropertyPage() {
                     onChange={e => setFormData({...formData, year_built: e.target.value})}
                   />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>360° VR Tour Image URL (Optional)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://res.cloudinary.com/.../360-panorama.jpg"
+                  value={formData.vr_tour_url}
+                  onChange={(e) => setFormData({ ...formData, vr_tour_url: e.target.value })}
+                />
               </div>
             </CardContent>
           </Card>

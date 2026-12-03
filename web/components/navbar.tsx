@@ -7,13 +7,14 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
 import { t } from "@/lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
-import { MessageSquare, User, LogOut, Search, PlusCircle, Shield, LayoutDashboard } from "lucide-react";
+import { MessageSquare, User, LogOut, Search, PlusCircle, Shield, LayoutDashboard, Menu, X } from "lucide-react";
 
 export function Navbar() {
   const router = useRouter();
   const { language } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -21,6 +22,7 @@ export function Navbar() {
 
   const handleLogout = () => {
     logout();
+    setMobileOpen(false);
     router.push("/auth/login");
   };
 
@@ -126,8 +128,90 @@ export function Navbar() {
             </>
           )}
           <LanguageSwitcher />
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="md:hidden p-1.5 rounded-md text-foreground hover:bg-muted"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <div className="md:hidden border-t border-border bg-background px-4 py-3 space-y-2">
+          <Link
+            href="/browse"
+            onClick={() => setMobileOpen(false)}
+            className="block py-2 text-sm text-foreground hover:text-primary"
+          >
+            {t("nav.browse", language)}
+          </Link>
+          {authed && (
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-sm text-foreground hover:text-primary"
+            >
+              Dashboard
+            </Link>
+          )}
+          {canAddProperty && (
+            <Link
+              href="/property/add"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-sm text-foreground hover:text-primary"
+            >
+              Add Property
+            </Link>
+          )}
+          {authed && !isAdmin && (
+            <Link
+              href={chatHref}
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-sm text-foreground hover:text-primary"
+            >
+              {t("nav.chat", language)}
+            </Link>
+          )}
+          {authed ? (
+            <>
+              <Link
+                href={profileHref}
+                onClick={() => setMobileOpen(false)}
+                className="block py-2 text-sm text-foreground hover:text-primary"
+              >
+                {isAdmin ? "Admin Panel" : t("nav.profile", language)}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="block w-full text-left py-2 text-sm text-destructive"
+              >
+                {t("nav.logout", language)}
+              </button>
+            </>
+          ) : (
+            <div className="flex gap-3 pt-2">
+              <Link
+                href="/auth/login"
+                onClick={() => setMobileOpen(false)}
+                className="text-sm text-foreground hover:text-primary py-1.5"
+              >
+                {t("nav.login", language)}
+              </Link>
+              <Link
+                href="/auth/signup"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium"
+              >
+                {t("nav.signup", language)}
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

@@ -30,6 +30,7 @@ model User {
   sentMessages      Message[]  @relation("SentMessages")
   receivedMessages  Message[]  @relation("ReceivedMessages")
   savedProperties   SavedProperty[]
+  bookings          Booking[]
 }
 
 model Property {
@@ -63,6 +64,7 @@ model Property {
 
   messages           Message[]
   savedBy            SavedProperty[]
+  bookings           Booking[]
 }
 
 model Message {
@@ -105,4 +107,20 @@ model PlatformSettings {
   max_login_attempts     Int      @default(5)
   lockout_duration_mins  Int      @default(15)
   updated_at             DateTime @updatedAt
+}
+
+model Booking {
+  id               String   @id @default(uuid())
+  user_id          String
+  user             User     @relation(fields: [user_id], references: [id])
+  property_id      String
+  property         Property @relation(fields: [property_id], references: [id])
+  payment_method   String   // telebirr, cbe, card, paypal
+  amount_birr      Float
+  booking_fee_birr Float
+  total_birr       Float
+  reference        String   @unique
+  status           String   @default("pending") // pending, confirmed, cancelled
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
 }

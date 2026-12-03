@@ -628,6 +628,11 @@ export default function DashboardPage() {
                             >
                               {prop.published ? "Unpublish" : "Publish"}
                             </Button>
+                            <Link href={`/property/${prop.id}/edit`}>
+                              <Button size="sm" variant="outline">
+                                Edit
+                              </Button>
+                            </Link>
                             <Link href={prop.listing_type === "rental" ? `/rental/${prop.id}` : `/property/${prop.id}`}>
                               <Button size="sm" variant="outline">
                                 View

@@ -37,7 +37,8 @@ import { Navbar } from "@/components/navbar"
 
 import { useParams } from "next/navigation"
 
-import { useAuth } from "@/hooks/use-auth"  // Ensure this hook is imported or available
+import { useAuth } from "@/hooks/use-auth"
+import { toast } from "sonner"
 
 export default function PropertyDetailPage() {
   const { language } = useLanguage()
@@ -92,8 +93,7 @@ export default function PropertyDetailPage() {
 
   const toggleFavorite = async () => {
     if (!user) {
-      // Redirect to login or show alert
-      alert("Please login to save properties");
+      toast.error("Please log in to save properties");
       return;
     }
     try {
@@ -374,7 +374,11 @@ export default function PropertyDetailPage() {
             </Card>
 
             {showCheckout && (
-              <CheckoutPaymentUI propertyTitle={property.title} priceInBirr={property.price_birr} />
+              <CheckoutPaymentUI
+                propertyId={property.id}
+                propertyTitle={property.title}
+                priceInBirr={property.price_birr}
+              />
             )}
 
             {property.has_vr_headset_support && (

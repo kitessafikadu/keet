@@ -8,6 +8,7 @@ import messageRoutes from "./routes/message.routes";
 import uploadRoutes from "./routes/upload.routes";
 import savedPropertyRoutes from "./routes/saved-property.routes";
 import adminRoutes from "./routes/admin.routes";
+import bookingRoutes from "./routes/booking.routes";
 import path from "path";
 
 dotenv.config();
@@ -48,6 +49,7 @@ app.use("/messages", messageRoutes);
 app.use("/upload", uploadRoutes);
 app.use("/saved-properties", savedPropertyRoutes);
 app.use("/admin", adminRoutes);
+app.use("/bookings", bookingRoutes);
 
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
