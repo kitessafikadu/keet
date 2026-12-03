@@ -27,7 +27,8 @@ Prereqs: Node 18+, pnpm, and PostgreSQL.
 ```bash
 cd backend
 pnpm install
-# Configure DATABASE_URL and JWT_SECRET in backend/.env
+# Configure DATABASE_URL, JWT_SECRET, and Cloudinary credentials in backend/.env:
+# CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 pnpm prisma:generate
 npx prisma db push
 pnpm dev

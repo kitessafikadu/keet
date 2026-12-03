@@ -1,24 +1,34 @@
 import { Router } from "express";
 import multer from "multer";
-import path from "path";
 import { uploadImages } from "../controllers/upload.controller";
+import { authenticateToken } from "../middleware/auth.middleware";
 
 const router = Router();
 
-// Configure multer storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "public/uploads/");
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+]);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB per file
+    files: 10,
   },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_MIME_TYPES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files (JPEG, PNG, WebP, GIF, AVIF) are allowed"));
+    }
   },
 });
 
-const upload = multer({ storage });
-
-// POST /upload - Upload multiple images
-router.post("/", upload.array("images", 10), uploadImages);
+// POST /upload - Upload multiple images to Cloudinary
+router.post("/", authenticateToken, upload.array("images", 10), uploadImages);
 
 export default router;
