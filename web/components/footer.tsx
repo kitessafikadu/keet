@@ -27,7 +27,7 @@ export function Footer() {
     : "/auth/login"
 
   return (
-    <footer className="border-t border-border py-12 px-4 bg-card/50">
+    <footer className="border-t border-border py-12 px-4 sm:px-6 lg:px-8 bg-card/50">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-2">
@@ -43,11 +43,18 @@ export function Footer() {
                 </Link>
               </li>
               {authed ? (
-                <li>
-                  <Link href={profileHref} className="hover:text-primary transition-colors">
-                    {user.user_type === "admin" ? "Admin Panel" : t("nav.profile", language)}
-                  </Link>
-                </li>
+                <>
+                  <li>
+                    <Link href="/dashboard" className="hover:text-primary transition-colors">
+                      Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={profileHref} className="hover:text-primary transition-colors">
+                      {user.user_type === "admin" ? "Admin Panel" : t("nav.profile", language)}
+                    </Link>
+                  </li>
+                </>
               ) : (
                 <>
                   <li>

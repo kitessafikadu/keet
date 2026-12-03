@@ -7,7 +7,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
 import { t } from "@/lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
-import { MessageSquare, User, LogOut, Search, PlusCircle, Shield } from "lucide-react";
+import { MessageSquare, User, LogOut, Search, PlusCircle, Shield, LayoutDashboard } from "lucide-react";
 
 export function Navbar() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export function Navbar() {
 
   return (
     <nav className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
         <Link href="/" className="flex items-center gap-2">
           <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/70 rounded-lg flex items-center justify-center text-primary-foreground font-bold shadow-lg">
             K
@@ -56,6 +56,16 @@ export function Navbar() {
             <Search className="w-4 h-4" />
             <span className="hidden sm:inline">{t("nav.browse", language)}</span>
           </Link>
+
+          {authed && (
+            <Link
+              href="/dashboard"
+              className="text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span className="hidden md:inline">Dashboard</span>
+            </Link>
+          )}
 
           {canAddProperty && (
             <Link

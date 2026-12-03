@@ -63,7 +63,7 @@ export default function HomePage() {
       <Navbar />
 
       {/* Hero Section with Search */}
-      <section className="bg-gradient-to-br from-primary/10 via-background to-secondary/5 py-20 px-4 border-b border-border/50">
+      <section className="bg-gradient-to-br from-primary/10 via-background to-secondary/5 py-20 px-4 sm:px-6 lg:px-8 border-b border-border/50">
         <div className="max-w-7xl mx-auto text-center space-y-8">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground text-balance">
             {t("home.title", language)}
@@ -116,7 +116,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured Properties for Sale */}
-      <section className="py-16 px-4">
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <h3 className="text-3xl font-bold text-foreground mb-12">{t("home.featured_properties", language)}</h3>
 
@@ -182,7 +182,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured Rentals */}
-      <section className="py-16 px-4 bg-card/50">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-card/50">
         <div className="max-w-7xl mx-auto">
           <h3 className="text-3xl font-bold text-foreground mb-12">{t("home.featured_rentals", language)}</h3>
 
@@ -265,7 +265,7 @@ export default function HomePage() {
       <NeighborhoodDiscovery />
 
       {/* CTA Section */}
-      <section className="bg-gradient-to-r from-primary/10 to-secondary/10 py-16 px-4 border-y border-border/50">
+      <section className="bg-gradient-to-r from-primary/10 to-secondary/10 py-16 px-4 sm:px-6 lg:px-8 border-y border-border/50">
         <div className="max-w-7xl mx-auto text-center space-y-6">
           <h3 className="text-3xl font-bold text-foreground">{t("dashboard.add_property", language)}</h3>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">

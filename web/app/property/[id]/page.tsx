@@ -129,7 +129,7 @@ export default function PropertyDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="animate-pulse space-y-8">
             <div className="aspect-video bg-muted rounded-lg" />
             <div className="h-64 bg-muted rounded-lg" />
@@ -143,7 +143,7 @@ export default function PropertyDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="max-w-7xl mx-auto px-4 py-32 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
           <h1 className="text-2xl font-bold mb-4">Property not found</h1>
           <Link href="/browse">
             <Button>{t("nav.browse", language)}</Button>
@@ -165,7 +165,7 @@ export default function PropertyDetailPage() {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Images Section */}

@@ -78,7 +78,7 @@ export function NeighborhoodDiscovery() {
   const { language } = useLanguage()
 
   return (
-    <section className="py-16 px-4 bg-gradient-to-b from-background to-primary/5">
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-background to-primary/5">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="text-center space-y-3">
           <h2 className="text-3xl md:text-4xl font-bold text-balance">{t("neighborhood.discover", language)}</h2>
